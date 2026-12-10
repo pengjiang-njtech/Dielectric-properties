@@ -13,8 +13,11 @@ DB = ROOT / "data" / "dielectric_static_only.db"
 
 st.set_page_config(page_title="静态介电常数数据库", page_icon="ε", layout="wide")
 st.markdown("""<style>
+header[data-testid="stHeader"]{background:rgba(255,255,255,.96)}
 div[data-testid="stMetric"]{background:#f5f8fc;border-radius:8px;padding:12px}
-.block-container{max-width:1500px;padding-top:1.4rem}
+.block-container{max-width:1500px;padding-top:5.2rem;padding-bottom:2rem}
+div[data-testid="stTextInput"] input{height:2.7rem;border-radius:8px}
+div[data-testid="stButton"] > button{height:2.7rem;border-radius:8px;font-weight:600}
 </style>""", unsafe_allow_html=True)
 
 
@@ -50,10 +53,13 @@ if not DB.exists():
     st.stop()
 
 compounds = load_compounds()
-left, action, status = st.columns([6, 1, 5])
-query = left.text_input("检索", placeholder="名称、CAS 或 SMILES，例如：water、7732-18-5", label_visibility="collapsed")
-action.button("检索", type="primary")
-status.caption("🟢 本地 SQLite 数据库已连接")
+st.title("静态介电常数数据库")
+st.caption("纯物质与二元混合物的静态介电常数 εs 查询。仅收录静态数据，不包含复介电字段。")
+with st.container(border=True):
+    left, action, status = st.columns([7, 1, 4], vertical_alignment="bottom")
+    query = left.text_input("检索", value="Methanol", placeholder="名称、CAS 或 SMILES，例如：Methanol、67-56-1", label_visibility="collapsed")
+    action.button("检索", type="primary", use_container_width=True)
+    status.caption("🟢 本地 SQLite 数据库已连接")
 
 hits = matches(compounds, query)
 if query and hits.empty:
