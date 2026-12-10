@@ -13,7 +13,7 @@ DB = ROOT / "data" / "dielectric_static_only.db"
 
 st.set_page_config(page_title="Static Dielectric Constant Database", page_icon="ε", layout="wide")
 st.markdown("""<style>
-header[data-testid="stHeader"]{display:none}.stApp{background:#f5f9ff;color:#071856}.block-container{max-width:1660px;padding:0 1.5rem 2.5rem}.topbar{margin:0 -1.5rem 18px;padding:12px 2.3rem;background:linear-gradient(90deg,#fff,#f1f6ff);border-bottom:2px solid #3375ee}.brand{font-size:27px;font-weight:800;letter-spacing:-.8px}.tagline{border-left:1px solid #9baed1;margin-left:22px;padding-left:22px;color:#3f5784;font-size:14px}.nav div{padding:9px 15px;text-align:center;font-size:14px;font-weight:750;border-radius:9px;color:#071856}.nav .active{background:linear-gradient(135deg,#2877f4,#0750d9);color:#fff;box-shadow:0 4px 10px #b4ccfa}.search div[data-testid="stTextInput"] input{height:2.85rem;border:1px solid #aac7fb;border-radius:10px;background:#fff;font-size:16px}.search div[data-testid="stButton"]>button{height:2.85rem;border:0!important;border-radius:10px;background:linear-gradient(135deg,#2877f4,#0750d9)!important;font-size:16px;font-weight:750}.compound-card,.section{background:#fff;border:1px solid #d6e5fb;border-radius:17px;box-shadow:0 6px 22px rgba(38,91,177,.05)}.compound-card{padding:15px 20px;margin:4px 0 14px}.compound-name{font-size:30px;font-weight:800}.header-meta{font-size:15px;color:#344d80;padding-top:8px}.section{padding:10px 14px 15px;margin:14px 0}.section-heading{background:linear-gradient(90deg,#edf4ff,#cfe0ff);margin:-10px -14px 12px;padding:8px 22px;border-radius:16px 16px 0 0;font-size:20px;font-weight:800}.metric-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}.metric{background:linear-gradient(145deg,#f5f9ff,#eaf2ff);border-radius:10px;padding:11px;min-height:78px;text-align:center}.metric-label{font-size:12px;font-weight:650;color:#263d70}.metric-value{font-size:20px;font-weight:800;line-height:1.15;margin-top:7px}.unit{font-size:12px;font-weight:500;margin-left:2px}.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.summary{background:linear-gradient(145deg,#f5f9ff,#e3edff);border-radius:10px;padding:11px 20px;min-height:76px;text-align:center}.summary-label{font-weight:700;color:#19336d}.summary-value{font-size:27px;font-weight:800;margin-top:4px}.summary-note{font-size:12px;color:#536b95}.plotbox{border:1px solid #d6e5fb;border-radius:11px;padding:8px 12px}.blank{height:520px;background:#fff;border:1px solid #d6e5fb;border-radius:16px}@media(max-width:1000px){.tagline,.nav{display:none}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.summary-grid{grid-template-columns:1fr}.block-container{padding:0 .8rem 2rem}.topbar{margin:0 -.8rem 14px;padding:14px 1rem}}
+header[data-testid="stHeader"]{display:none}.stApp{background:#f5f9ff;color:#071856}.block-container{max-width:1660px;padding:0 1.5rem 2.5rem}.topbar{margin:0 -1.5rem 18px;padding:12px 2.3rem;background:linear-gradient(90deg,#fff,#f1f6ff);border-bottom:2px solid #3375ee}.brand{font-size:27px;font-weight:800;letter-spacing:-.8px}.nav div{padding:9px 15px;text-align:center;font-size:14px;font-weight:750;border-radius:9px;color:#071856}.nav .active{background:linear-gradient(135deg,#2877f4,#0750d9);color:#fff;box-shadow:0 4px 10px #b4ccfa}.search div[data-testid="stTextInput"] input{height:2.85rem;border:1px solid #aac7fb;border-radius:10px;background:#fff;font-size:16px}.search div[data-testid="stButton"]>button{height:2.85rem;border:0!important;border-radius:10px;background:linear-gradient(135deg,#2877f4,#0750d9)!important;font-size:16px;font-weight:750}.compound-card,.section{background:#fff;border:1px solid #d6e5fb;border-radius:17px;box-shadow:0 6px 22px rgba(38,91,177,.05)}.compound-card{padding:15px 20px;margin:4px 0 14px}.compound-name{font-size:30px;font-weight:800}.header-meta{font-size:15px;color:#344d80;padding-top:8px}.section{padding:10px 14px 15px;margin:14px 0}.section-heading{background:linear-gradient(90deg,#edf4ff,#cfe0ff);margin:-10px -14px 12px;padding:8px 22px;border-radius:16px 16px 0 0;font-size:20px;font-weight:800}.metric-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}.metric{background:linear-gradient(145deg,#f5f9ff,#eaf2ff);border-radius:10px;padding:11px;min-height:78px;text-align:center}.metric-label{font-size:12px;font-weight:650;color:#263d70}.metric-value{font-size:20px;font-weight:800;line-height:1.15;margin-top:7px}.unit{font-size:12px;font-weight:500;margin-left:2px}.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.summary{background:linear-gradient(145deg,#f5f9ff,#e3edff);border-radius:10px;padding:11px 20px;min-height:76px;text-align:center}.summary-label{font-weight:700;color:#19336d}.summary-value{font-size:27px;font-weight:800;margin-top:4px}.summary-note{font-size:12px;color:#536b95}.blank{height:520px;background:#fff;border:1px solid #d6e5fb;border-radius:16px}@media(max-width:1000px){.nav{display:none}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.summary-grid{grid-template-columns:1fr}.block-container{padding:0 .8rem 2rem}.topbar{margin:0 -.8rem 14px;padding:14px 1rem}}
 </style>""", unsafe_allow_html=True)
 
 
@@ -55,7 +55,7 @@ def mixture_records(first_id: int, second_id: int) -> pd.DataFrame:
 
 
 def sig3(value: object) -> str:
-    return "—" if pd.isna(value) else f"{float(value):.3g}"
+    return "—" if pd.isna(value) else f"{float(value):.3f}"
 
 
 def metric(label: str, value: object, unit: str = "") -> str:
@@ -63,23 +63,33 @@ def metric(label: str, value: object, unit: str = "") -> str:
     return f'<div class="metric"><div class="metric-label">{html.escape(label)}</div><div class="metric-value">{sig3(value)}{end}</div></div>'
 
 
+def count_metric(label: str, value: int) -> str:
+    return f'<div class="metric"><div class="metric-label">{html.escape(label)}</div><div class="metric-value">{int(value)}</div></div>'
+
+
+def histogram_frame(values: pd.Series, label: str) -> pd.DataFrame:
+    bins = pd.cut(values.dropna(), bins=20)
+    counts = bins.astype(str).value_counts().sort_index()
+    return pd.DataFrame({label: counts.index.astype(str), "Records": counts.values})
+
+
 def chart(frame: pd.DataFrame, x: str, y: str, height: int = 300) -> None:
     if frame.empty:
         st.info("No records are available for the selected conditions.")
     else:
-        st.vega_lite_chart(frame, {"mark": {"type": "line", "point": {"filled": True, "size": 55}, "color": "#1464e8"},
-            "encoding": {"x": {"field": x, "type": "quantitative", "title": x}, "y": {"field": y, "type": "quantitative", "title": y}},
+        st.vega_lite_chart(frame, {"mark": {"type": "point", "filled": True, "size": 58, "color": "#1464e8"},
+        "encoding": {"x": {"field": x, "type": "quantitative", "title": x, "axis": {"format": ".3f"}}, "y": {"field": y, "type": "quantitative", "title": y, "axis": {"format": ".3f"}}, "tooltip": [{"field": x, "type": "quantitative", "format": ".3f"}, {"field": y, "type": "quantitative", "format": ".3f"}]},
             "height": height}, use_container_width=True)
 
 
 def reference_summary(frame: pd.DataFrame) -> pd.DataFrame:
     if frame.empty:
-        return pd.DataFrame(columns=["Reference", "Temperature range (°C)", "Data points", "DOI"])
+        return pd.DataFrame(columns=["Reference", "Temperature range (°C)", "Data points"])
     source = frame.citation_display.fillna(frame.source_name).fillna("Unspecified source")
     data = frame.assign(Reference=source).groupby("Reference", dropna=False).agg(
-        minimum=("temperature_c", "min"), maximum=("temperature_c", "max"), points=("epsilon_static", "size"), DOI=("doi", "first")).reset_index()
+        minimum=("temperature_c", "min"), maximum=("temperature_c", "max"), points=("epsilon_static", "size")).reset_index()
     data["Temperature range (°C)"] = data.apply(lambda r: f"{sig3(r.minimum)} – {sig3(r.maximum)}", axis=1)
-    return data[["Reference", "Temperature range (°C)", "points", "DOI"]].rename(columns={"points": "Data points"})
+    return data[["Reference", "Temperature range (°C)", "points"]].rename(columns={"points": "Data points"})
 
 
 if not DB.exists():
@@ -93,7 +103,7 @@ with top_left:
     st.markdown('<div class="brand">Static Dielectric Constant Database</div>', unsafe_allow_html=True)
 with top_right:
     page = st.radio("Navigation", pages, horizontal=True, label_visibility="collapsed")
-st.markdown('<div class="topbar"><span class="tagline">Experimental data of pure liquids and binary mixtures</span></div>', unsafe_allow_html=True)
+st.markdown('<div class="topbar"></div>', unsafe_allow_html=True)
 
 if page == "Pure Components":
     st.markdown('<div class="search">', unsafe_allow_html=True)
@@ -125,23 +135,17 @@ if page == "Pure Components":
     ref_temp = nearest.temperature_c if nearest is not None else None
     tmin = records.temperature_c.min() if not records.empty else None
     tmax = records.temperature_c.max() if not records.empty else None
-    st.markdown(f'<div class="section"><div class="section-heading">Static Dielectric Properties</div><div class="summary-grid"><div class="summary"><div class="summary-label">Static dielectric constant ε<sub>s</sub></div><div class="summary-value">{sig3(eps)}</div><div class="summary-note">at {sig3(ref_temp)} °C</div></div><div class="summary"><div class="summary-label">Temperature range</div><div class="summary-value">{sig3(tmin)} – {sig3(tmax)} °C</div></div><div class="summary"><div class="summary-label">Data points</div><div class="summary-value">{len(records)}</div></div></div></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="section"><div class="section-heading">Static Dielectric<br>Properties</div><div class="summary-grid"><div class="summary"><div class="summary-label">Static dielectric constant ε<sub>s</sub></div><div class="summary-value">{sig3(eps)}</div><div class="summary-note">at {sig3(ref_temp)} °C</div></div><div class="summary"><div class="summary-label">Temperature range</div><div class="summary-value">{sig3(tmin)} – {sig3(tmax)} °C</div></div><div class="summary"><div class="summary-label">Data points</div><div class="summary-value">{len(records)}</div></div></div></div>', unsafe_allow_html=True)
     chart_col, ref_col = st.columns([1, 1.08])
     with chart_col:
-        st.markdown('<div class="section"><div class="section-heading">Temperature Dependence</div><div class="plotbox">', unsafe_allow_html=True)
-        plotted = records.groupby("temperature_c", as_index=False).epsilon_static.median().rename(columns={"temperature_c": "Temperature (°C)", "epsilon_static": "εs"})
-        chart(plotted, "Temperature (°C)", "εs", 260)
-        st.markdown('</div></div>', unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown('<div class="section-heading">Temperature Dependence</div>', unsafe_allow_html=True)
+            plotted = records.groupby("temperature_c", as_index=False).epsilon_static.median().rename(columns={"temperature_c": "Temperature (°C)", "epsilon_static": "εs"})
+            chart(plotted, "Temperature (°C)", "εs", 260)
     with ref_col:
-        st.markdown('<div class="section"><div class="section-heading">References</div>', unsafe_allow_html=True)
-        st.dataframe(reference_summary(records), use_container_width=True, hide_index=True, height=302)
-        st.markdown('</div>', unsafe_allow_html=True)
-    st.markdown('<div class="section"><div class="section-heading">Experimental Data</div>', unsafe_allow_html=True)
-    display = records.copy(); display["Reference"] = display.citation_display.fillna(display.source_name)
-    display = display[["temperature_c", "epsilon_static", "data_kind", "Reference", "doi"]].rename(columns={"temperature_c": "Temperature (°C)", "epsilon_static": "εs", "data_kind": "Data type", "doi": "DOI"})
-    st.dataframe(display, use_container_width=True, hide_index=True, height=310)
-    st.download_button("Download CSV", display.to_csv(index=False).encode("utf-8-sig"), "static_dielectric_records.csv", "text/csv")
-    st.markdown('</div>', unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown('<div class="section-heading">References</div>', unsafe_allow_html=True)
+            st.dataframe(reference_summary(records), use_container_width=True, hide_index=True, height=302)
 
 elif page == "Binary Mixtures":
     components = mixture_components()
@@ -175,7 +179,7 @@ elif page == "Binary Mixtures":
             mix["x_component2"] = mix.x2.where(direct, mix.x1)
             basis_label = {"mole_fraction": "Mole fraction", "mass_fraction": "Mass fraction", "volume_fraction": "Volume fraction", "molarity": "Molarity", "salt_molarity": "Salt molarity"}.get(basis, basis or "Not specified")
             st.markdown(f'<div class="compound-card"><span class="compound-name">{html.escape(first_name)} – {html.escape(second_name)}</span><span class="header-meta">　 Composition basis: {html.escape(basis_label)}</span></div>', unsafe_allow_html=True)
-            st.markdown(f'<div class="section"><div class="section-heading">Static Dielectric Properties</div><div class="summary-grid"><div class="summary"><div class="summary-label">Data points</div><div class="summary-value">{len(mix)}</div></div><div class="summary"><div class="summary-label">Temperature range</div><div class="summary-value">{sig3(mix.temperature_c.min())} – {sig3(mix.temperature_c.max())} °C</div></div><div class="summary"><div class="summary-label">Composition range</div><div class="summary-value">{sig3(mix.x_component1.min())} – {sig3(mix.x_component1.max())}</div><div class="summary-note">x({html.escape(first_name)})</div></div></div></div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="section"><div class="section-heading">Static Dielectric<br>Properties</div><div class="summary-grid"><div class="summary"><div class="summary-label">Data points</div><div class="summary-value">{len(mix)}</div></div><div class="summary"><div class="summary-label">Temperature range</div><div class="summary-value">{sig3(mix.temperature_c.min())} – {sig3(mix.temperature_c.max())} °C</div></div><div class="summary"><div class="summary-label">Composition range</div><div class="summary-value">{sig3(mix.x_component1.min())} – {sig3(mix.x_component1.max())}</div><div class="summary-note">x({html.escape(first_name)})</div></div></div></div>', unsafe_allow_html=True)
             c1, c2 = st.columns(2)
             with c1:
                 st.markdown('<div class="section"><div class="section-heading">Composition Dependence</div><div class="plotbox">', unsafe_allow_html=True)
@@ -186,8 +190,8 @@ elif page == "Binary Mixtures":
                 plotted = mix.groupby("temperature_c", as_index=False).epsilon_static.median().rename(columns={"temperature_c": "Temperature (°C)", "epsilon_static": "εs"})
                 chart(plotted, "Temperature (°C)", "εs", 245); st.markdown('</div></div>', unsafe_allow_html=True)
             st.markdown('<div class="section"><div class="section-heading">Experimental Data and References</div>', unsafe_allow_html=True)
-            result = mix.assign(Reference=mix.citation_display.fillna(mix.source_name))[["x_component1", "x_component2", "temperature_c", "epsilon_static", "composition_basis", "Reference", "doi"]].rename(columns={"x_component1": f"x({first_name})", "x_component2": f"x({second_name})", "temperature_c": "Temperature (°C)", "epsilon_static": "εs", "composition_basis": "Composition basis", "doi": "DOI"})
-            st.dataframe(result, use_container_width=True, hide_index=True, height=320)
+            result = mix.assign(Reference=mix.citation_display.fillna(mix.source_name))[["x_component1", "x_component2", "temperature_c", "epsilon_static", "composition_basis", "Reference"]].rename(columns={"x_component1": f"x({first_name})", "x_component2": f"x({second_name})", "temperature_c": "Temperature (°C)", "epsilon_static": "εs", "composition_basis": "Composition basis"})
+            st.dataframe(result.style.format({f"x({first_name})": "{:.3f}", f"x({second_name})": "{:.3f}", "Temperature (°C)": "{:.3f}", "εs": "{:.3f}"}), use_container_width=True, hide_index=True, height=320)
             st.markdown('</div>', unsafe_allow_html=True)
 
 elif page == "Data Overview":
@@ -197,7 +201,7 @@ elif page == "Data Overview":
     systems = mixtures.apply(lambda r: tuple(sorted((r.component1_id, r.component2_id))), axis=1).nunique()
     sources = all_records.source_id.nunique()
     st.markdown('<div class="section"><div class="section-heading">Database Summary</div>', unsafe_allow_html=True)
-    summary = [metric("Pure compounds", pure.compound_id.nunique()), metric("Binary mixture systems", systems), metric("Pure component records", len(pure)), metric("Mixture records", len(mixtures)), metric("References", sources)]
+    summary = [count_metric("Pure compounds", pure.compound_id.nunique()), count_metric("Binary mixture systems", systems), count_metric("Pure component records", len(pure)), count_metric("Mixture records", len(mixtures)), count_metric("References", sources)]
     st.markdown('<div class="metric-grid">' + ''.join(summary) + '</div></div>', unsafe_allow_html=True)
     left, right = st.columns(2)
     with left:
@@ -217,11 +221,11 @@ elif page == "Data Overview":
         st.markdown('</div>', unsafe_allow_html=True)
     h1, h2 = st.columns(2)
     with h1:
-        distribution = pd.cut(all_records.epsilon_static, bins=20).value_counts().sort_index().reset_index(); distribution.columns = ["Static dielectric constant", "Records"]
+        distribution = histogram_frame(all_records.epsilon_static, "Static dielectric constant")
         st.markdown('<div class="section"><div class="section-heading">Static Dielectric Constant Distribution</div>', unsafe_allow_html=True)
         st.bar_chart(distribution, x="Static dielectric constant", y="Records", height=260, use_container_width=True); st.markdown('</div>', unsafe_allow_html=True)
     with h2:
-        distribution = pd.cut(all_records.temperature_c, bins=20).value_counts().sort_index().reset_index(); distribution.columns = ["Temperature (°C)", "Records"]
+        distribution = histogram_frame(all_records.temperature_c, "Temperature (°C)")
         st.markdown('<div class="section"><div class="section-heading">Experimental Temperature Distribution</div>', unsafe_allow_html=True)
         st.bar_chart(distribution, x="Temperature (°C)", y="Records", height=260, use_container_width=True); st.markdown('</div>', unsafe_allow_html=True)
 
