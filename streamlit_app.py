@@ -15,6 +15,9 @@ st.set_page_config(page_title="Static Dielectric Constant Database", page_icon="
 st.markdown("""<style>
 header[data-testid="stHeader"]{display:none}.stApp{background:#f5f9ff;color:#071856}.block-container{max-width:1660px;padding:0 1.5rem 2.5rem}.topbar{margin:0 -1.5rem 18px;padding:12px 2.3rem;background:linear-gradient(90deg,#fff,#f1f6ff);border-bottom:2px solid #3375ee}.brand{font-size:27px;font-weight:800;letter-spacing:-.8px}.nav div{padding:9px 15px;text-align:center;font-size:14px;font-weight:750;border-radius:9px;color:#071856}.nav .active{background:linear-gradient(135deg,#2877f4,#0750d9);color:#fff;box-shadow:0 4px 10px #b4ccfa}.search div[data-testid="stTextInput"] input{height:2.85rem;border:1px solid #aac7fb;border-radius:10px;background:#fff;font-size:16px}.search div[data-testid="stButton"]>button{height:2.85rem;border:0!important;border-radius:10px;background:linear-gradient(135deg,#2877f4,#0750d9)!important;font-size:16px;font-weight:750}.compound-card,.section{background:#fff;border:1px solid #d6e5fb;border-radius:17px;box-shadow:0 6px 22px rgba(38,91,177,.05)}.compound-card{padding:15px 20px;margin:4px 0 14px}.compound-name{font-size:30px;font-weight:800}.header-meta{font-size:15px;color:#344d80;padding-top:8px}.section{padding:10px 14px 15px;margin:14px 0}.section-heading{background:linear-gradient(90deg,#edf4ff,#cfe0ff);margin:-10px -14px 12px;padding:8px 22px;border-radius:16px 16px 0 0;font-size:20px;font-weight:800}.metric-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}.metric{background:linear-gradient(145deg,#f5f9ff,#eaf2ff);border-radius:10px;padding:11px;min-height:78px;text-align:center}.metric-label{font-size:12px;font-weight:650;color:#263d70}.metric-value{font-size:20px;font-weight:800;line-height:1.15;margin-top:7px}.unit{font-size:12px;font-weight:500;margin-left:2px}.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.summary{background:linear-gradient(145deg,#f5f9ff,#e3edff);border-radius:10px;padding:11px 20px;min-height:76px;text-align:center}.summary-label{font-weight:700;color:#19336d}.summary-value{font-size:27px;font-weight:800;margin-top:4px}.summary-note{font-size:12px;color:#536b95}.blank{height:520px;background:#fff;border:1px solid #d6e5fb;border-radius:16px}@media(max-width:1000px){.nav{display:none}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.summary-grid{grid-template-columns:1fr}.block-container{padding:0 .8rem 2rem}.topbar{margin:0 -.8rem 14px;padding:14px 1rem}}
 </style>""", unsafe_allow_html=True)
+st.markdown("""<style>
+.stApp{background:#f6f9fd!important}.topbar{display:none!important}.brand{font-size:25px!important}.compound-card,.section{background:#ffffff!important;box-shadow:none!important}.metric{background:#f1f5fb!important}.summary{background:#eef4fc!important}.nav .active,div[data-testid="stButton"]>button{background:#1463e6!important;box-shadow:none!important}.section-heading{background:#dbe9fc!important}.query-card{background:#ffffff;border:1px solid #d7e2f1;border-radius:12px;padding:14px 16px;margin:10px 0 14px}.query-label{font-size:13px;font-weight:700;color:#203d71;margin:0 0 8px}.header-divider{height:1px;background:#d6e4f7;margin:10px 0 14px}div[data-testid="stSegmentedControl"] button{font-size:14px;font-weight:700;color:#173466;background:#ffffff;border-color:#d7e2f1}div[data-testid="stSegmentedControl"] button[aria-pressed="true"]{background:#1463e6!important;color:#ffffff!important;border-color:#1463e6}.header-row{padding:11px 0 8px}
+</style>""", unsafe_allow_html=True)
 
 
 def sql(statement: str, params: tuple = ()) -> pd.DataFrame:
@@ -100,17 +103,17 @@ items = all_compounds()
 pages = ["Pure Components", "Binary Mixtures", "Data Overview", "Model Prediction"]
 top_left, top_right = st.columns([2.7, 2.2])
 with top_left:
-    st.markdown('<div class="brand">Static Dielectric Constant Database</div>', unsafe_allow_html=True)
+    st.markdown('<div class="brand header-row">Static Dielectric Constant Database</div>', unsafe_allow_html=True)
 with top_right:
-    page = st.radio("Navigation", pages, horizontal=True, label_visibility="collapsed")
-st.markdown('<div class="topbar"></div>', unsafe_allow_html=True)
+    page = st.segmented_control("Navigation", pages, default="Pure Components", label_visibility="collapsed")
+st.markdown('<div class="header-divider"></div>', unsafe_allow_html=True)
 
 if page == "Pure Components":
-    st.markdown('<div class="search">', unsafe_allow_html=True)
-    s1, s2 = st.columns([8, 1.25])
-    text = s1.text_input("Compound Search", value="Methanol", placeholder="Compound name, CAS, or SMILES", label_visibility="collapsed")
-    s2.button("Search", type="primary", use_container_width=True)
-    st.markdown('</div>', unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown('<div class="query-label">Compound Search</div>', unsafe_allow_html=True)
+        s1, s2 = st.columns([8, 1.25])
+        text = s1.text_input("Compound Search", value="Methanol", placeholder="Compound name, CAS, or SMILES", label_visibility="collapsed")
+        s2.button("Search", type="primary", use_container_width=True)
     fields = items[["name_en", "cas", "smiles"]].fillna("").astype(str)
     hits = items[fields.apply(lambda c: c.str.contains(text, case=False, regex=False)).any(axis=1)]
     if hits.empty:
@@ -118,7 +121,7 @@ if page == "Pure Components":
         st.stop()
     exact = hits[hits.name_en.fillna("").str.casefold() == text.strip().casefold()]
     chosen = exact.iloc[0] if not exact.empty else hits.iloc[0]
-    if len(hits) > 1:
+    if len(hits) > 1 and exact.empty:
         options = hits.index.tolist()
         default = options.index(chosen.name)
         chosen_index = st.selectbox("Compound", options, index=default, format_func=lambda i: f"{items.loc[i, 'name_en']} | {items.loc[i, 'cas'] or 'No CAS'}")
@@ -142,6 +145,7 @@ if page == "Pure Components":
             st.markdown('<div class="section-heading">Temperature Dependence</div>', unsafe_allow_html=True)
             plotted = records.groupby("temperature_c", as_index=False).epsilon_static.median().rename(columns={"temperature_c": "Temperature (°C)", "epsilon_static": "εs"})
             chart(plotted, "Temperature (°C)", "εs", 260)
+            st.download_button("Download source data", plotted.to_csv(index=False).encode("utf-8-sig"), "pure_temperature_dependence.csv", "text/csv")
     with ref_col:
         with st.container(border=True):
             st.markdown('<div class="section-heading">References</div>', unsafe_allow_html=True)
@@ -184,15 +188,15 @@ elif page == "Binary Mixtures":
             with c1:
                 st.markdown('<div class="section"><div class="section-heading">Composition Dependence</div><div class="plotbox">', unsafe_allow_html=True)
                 plotted = mix.groupby("x_component1", as_index=False).epsilon_static.median().rename(columns={"x_component1": f"x({first_name})", "epsilon_static": "εs"})
-                chart(plotted, f"x({first_name})", "εs", 245); st.markdown('</div></div>', unsafe_allow_html=True)
+                chart(plotted, f"x({first_name})", "εs", 245)
+                st.download_button("Download source data", plotted.to_csv(index=False).encode("utf-8-sig"), "mixture_composition_dependence.csv", "text/csv", key="mix_composition_download")
+                st.markdown('</div></div>', unsafe_allow_html=True)
             with c2:
                 st.markdown('<div class="section"><div class="section-heading">Temperature Dependence</div><div class="plotbox">', unsafe_allow_html=True)
                 plotted = mix.groupby("temperature_c", as_index=False).epsilon_static.median().rename(columns={"temperature_c": "Temperature (°C)", "epsilon_static": "εs"})
-                chart(plotted, "Temperature (°C)", "εs", 245); st.markdown('</div></div>', unsafe_allow_html=True)
-            st.markdown('<div class="section"><div class="section-heading">Experimental Data and References</div>', unsafe_allow_html=True)
-            result = mix.assign(Reference=mix.citation_display.fillna(mix.source_name))[["x_component1", "x_component2", "temperature_c", "epsilon_static", "composition_basis", "Reference"]].rename(columns={"x_component1": f"x({first_name})", "x_component2": f"x({second_name})", "temperature_c": "Temperature (°C)", "epsilon_static": "εs", "composition_basis": "Composition basis"})
-            st.dataframe(result.style.format({f"x({first_name})": "{:.3f}", f"x({second_name})": "{:.3f}", "Temperature (°C)": "{:.3f}", "εs": "{:.3f}"}), use_container_width=True, hide_index=True, height=320)
-            st.markdown('</div>', unsafe_allow_html=True)
+                chart(plotted, "Temperature (°C)", "εs", 245)
+                st.download_button("Download source data", plotted.to_csv(index=False).encode("utf-8-sig"), "mixture_temperature_dependence.csv", "text/csv", key="mix_temperature_download")
+                st.markdown('</div></div>', unsafe_allow_html=True)
 
 elif page == "Data Overview":
     all_records = sql("SELECT sample_type,compound_id,component1_id,component2_id,temperature_c,epsilon_static,source_id FROM static_measurements")
@@ -218,16 +222,21 @@ elif page == "Data Overview":
         complete = pd.DataFrame({"Property": prop_cols, "Completeness (%)": [float(props[c].notna().mean() * 100) for c in prop_cols]})
         st.markdown('<div class="section"><div class="section-heading">Basic Property Completeness</div>', unsafe_allow_html=True)
         st.bar_chart(complete, x="Property", y="Completeness (%)", height=225, use_container_width=True)
+        st.download_button("Download source data", complete.to_csv(index=False).encode("utf-8-sig"), "basic_property_completeness.csv", "text/csv", key="completeness_download")
         st.markdown('</div>', unsafe_allow_html=True)
     h1, h2 = st.columns(2)
     with h1:
         distribution = histogram_frame(all_records.epsilon_static, "Static dielectric constant")
         st.markdown('<div class="section"><div class="section-heading">Static Dielectric Constant Distribution</div>', unsafe_allow_html=True)
-        st.bar_chart(distribution, x="Static dielectric constant", y="Records", height=260, use_container_width=True); st.markdown('</div>', unsafe_allow_html=True)
+        st.bar_chart(distribution, x="Static dielectric constant", y="Records", height=260, use_container_width=True)
+        st.download_button("Download source data", distribution.to_csv(index=False).encode("utf-8-sig"), "static_dielectric_distribution.csv", "text/csv", key="dielectric_distribution_download")
+        st.markdown('</div>', unsafe_allow_html=True)
     with h2:
         distribution = histogram_frame(all_records.temperature_c, "Temperature (°C)")
         st.markdown('<div class="section"><div class="section-heading">Experimental Temperature Distribution</div>', unsafe_allow_html=True)
-        st.bar_chart(distribution, x="Temperature (°C)", y="Records", height=260, use_container_width=True); st.markdown('</div>', unsafe_allow_html=True)
+        st.bar_chart(distribution, x="Temperature (°C)", y="Records", height=260, use_container_width=True)
+        st.download_button("Download source data", distribution.to_csv(index=False).encode("utf-8-sig"), "experimental_temperature_distribution.csv", "text/csv", key="temperature_distribution_download")
+        st.markdown('</div>', unsafe_allow_html=True)
 
 else:
     st.markdown('<div class="section"><div class="section-heading">Model Prediction</div></div><div class="blank"></div>', unsafe_allow_html=True)
