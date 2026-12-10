@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
 DB = ROOT / "data" / "dielectric_static_only.db"
 
 st.set_page_config(page_title="静态介电常数数据库", page_icon="ε", layout="wide")
