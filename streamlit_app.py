@@ -1,120 +1,80 @@
-"""Streamlit deployment entry point for the static dielectric database."""
+"""Streamlit entry point for the static dielectric-constant database."""
 from __future__ import annotations
-
 import html
 import sqlite3
 from pathlib import Path
-
 import pandas as pd
 import streamlit as st
 
-
 ROOT = Path(__file__).resolve().parent
 DB = ROOT / "data" / "dielectric_static_only.db"
-
-st.set_page_config(page_title="静态介电常数数据库", page_icon="ε", layout="wide")
+st.set_page_config(page_title="Static Dielectric Database", page_icon="ε", layout="wide")
 st.markdown("""<style>
-header[data-testid="stHeader"]{display:none}.stApp{background:#f7f9fc;color:#18263d}
-.block-container{max-width:1320px;padding-top:2.4rem;padding-bottom:3rem}
-div[data-testid="stTextInput"] input{height:2.9rem;border:1px solid #ccd8e8;border-radius:9px;background:#fff}
-div[data-testid="stButton"] > button{height:2.9rem;border-radius:9px;font-weight:650;background:#2563d9!important;border-color:#2563d9!important}
-.hero{padding:4px 0 18px}.hero h1{margin:0;color:#172a46;font-size:35px;line-height:1.22;letter-spacing:-.7px}.hero p{margin:7px 0 0;color:#6b7c93;font-size:14px}
-.search-shell{background:#fff;border:1px solid #dbe4f0;border-radius:13px;padding:12px 14px;margin-bottom:22px;box-shadow:0 5px 18px rgba(20,48,90,.04)}
-.section-card{background:#fff;border:1px solid #dce5f0;border-radius:14px;padding:22px 24px;margin:14px 0;box-shadow:0 5px 18px rgba(20,48,90,.035)}
-.compound-name{font-size:27px;font-weight:700;letter-spacing:-.35px;color:#152b49}.compound-meta{color:#718198;font-size:13px;margin-top:5px}.eyebrow{color:#2563d9;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:5px}
-.metric-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:17px}.metric-card{background:#f5f8fc;border:1px solid #edf2f8;border-radius:10px;padding:13px 14px;min-height:92px}.metric-label{color:#637793;font-size:11px;line-height:1.35}.metric-value{color:#182b46;font-size:20px;font-weight:700;line-height:1.2;margin-top:10px;word-break:break-word}.metric-unit{color:#718198;font-size:12px;font-weight:500;margin-left:3px}@media(max-width:900px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{font-size:28px}}
+header[data-testid="stHeader"]{display:none}.stApp{background:#f7faff;color:#0b1c4c}.block-container{max-width:1540px;padding:0 2rem 2.5rem}.topbar{margin:0 -2rem 20px;padding:16px 2rem 12px;background:rgba(255,255,255,.94);border-bottom:1px solid #e4ebf6}.brand{font-size:26px;font-weight:800;letter-spacing:-.7px;color:#061950}.tagline{border-left:1px solid #b7c5da;padding-left:18px;margin-left:18px;color:#536782;font-size:13px}.nav{font-size:14px;font-weight:650;color:#10245d;padding:11px 15px;border-radius:10px}.nav.active{color:#1357e8;background:linear-gradient(135deg,#edf4ff,#dfeaff)}.search-row div[data-testid="stTextInput"] input{height:2.75rem;border:1px solid #cbd9f2;border-radius:10px;font-size:16px;background:#fff}.search-row div[data-testid="stButton"]>button{height:2.75rem;background:linear-gradient(135deg,#1d69ed,#0c43cb)!important;border:0!important;border-radius:10px;font-size:15px;font-weight:700}.connection{padding-top:12px;font-size:13px;color:#102660;font-weight:600}.panel{background:#fff;border:1px solid #e0e9f6;border-radius:15px;padding:14px;box-shadow:0 5px 20px rgba(34,74,136,.045)}.side-panel{height:100%;padding:18px 16px}.structure{height:148px;border-radius:12px;background:linear-gradient(145deg,#f3f7ff,#e8effc);display:flex;align-items:center;justify-content:center;color:#2563dd;font-weight:800;font-size:44px;margin-bottom:18px}.compound{font-size:22px;line-height:1.15;font-weight:800;color:#071b51;word-break:break-word}.meta{font-size:13px;color:#3f5272;margin-top:13px}.meta-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #edf1f7}.side-nav{margin-top:22px;border-top:1px solid #e5ecf6;padding-top:13px}.side-nav div{padding:10px 12px;font-weight:600;color:#31466d}.side-nav div:first-child{border-left:4px solid #1765ec;background:#edf4ff;border-radius:5px;color:#1558d6}.section-title{font-size:19px;font-weight:800;color:#0b2059;margin:0 0 10px;padding-left:11px;border-left:5px solid #1765ec}.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}.summary{border:1px solid #dbe6f6;border-radius:11px;padding:13px 16px;min-height:88px}.summary.primary{background:linear-gradient(135deg,#edf4ff,#dce9ff)}.summary-label{font-size:14px;font-weight:700;color:#12255c}.summary-value{font-size:26px;font-weight:800;line-height:1.15;margin-top:4px;color:#071950}.summary-note{font-size:13px;color:#435877;margin-top:3px}.metric-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.metric{background:linear-gradient(145deg,#f5f8fe,#edf3fc);border-radius:10px;padding:10px 13px;min-height:72px}.metric-label{font-size:12px;font-weight:650;color:#263c66}.metric-value{font-size:19px;line-height:1.13;font-weight:800;color:#102456;margin-top:4px}.unit{font-size:12px;font-weight:500;color:#4d6282;margin-left:2px}.chart-shell{border:1px solid #dce6f5;border-radius:12px;padding:8px 12px 0;margin-bottom:16px}@media(max-width:900px){.tagline,.nav{display:none}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.summary-grid{grid-template-columns:1fr}.block-container{padding:0 1rem 2rem}.topbar{margin:0 -1rem 16px;padding:15px 1rem}.structure{height:100px}}
 </style>""", unsafe_allow_html=True)
 
+def query(sql: str, params: tuple = ()) -> pd.DataFrame:
+    with sqlite3.connect(DB) as con: return pd.read_sql_query(sql, con, params=params)
 
 @st.cache_data(show_spinner=False)
-def load_compounds() -> pd.DataFrame:
-    with sqlite3.connect(DB) as con:
-        return pd.read_sql_query("""SELECT c.id,c.name_en,c.name_cn,c.cas,p.smiles,p.molecular_formula,
-        p.mass_g_mol,p.dipole_moment_d,p.melting_point_c,p.boiling_point_c,p.density_g_cm3,
-        p.refractive_index,p.molar_volume_cm3_mol,p.polarizability_a3,p.logp,p.polar_surface_area_a2,
-        p.hbond_acceptors,p.hbond_donors FROM compounds c LEFT JOIN compound_properties p ON p.compound_id=c.id""", con)
-
+def compounds() -> pd.DataFrame:
+    return query("""SELECT c.id,c.name_en,c.cas,p.smiles,p.molecular_formula,p.mass_g_mol,p.dipole_moment_d,p.melting_point_c,p.boiling_point_c,p.density_g_cm3,p.refractive_index,p.molar_volume_cm3_mol,p.polarizability_a3,p.logp,p.hbond_acceptors,p.hbond_donors FROM compounds c LEFT JOIN compound_properties p ON p.compound_id=c.id""")
 
 @st.cache_data(show_spinner=False)
-def load_records(compound_id: int) -> pd.DataFrame:
-    with sqlite3.connect(DB) as con:
-        return pd.read_sql_query("""SELECT sm.temperature_c,sm.epsilon_static,sm.data_kind,
-        sm.data_quality,sm.method,sm.doi,sm.source_detail,sm.notes,
-        s.source_name AS original_source_name,s.citation_display
-        FROM static_measurements sm LEFT JOIN sources s ON s.id=sm.source_id
-        WHERE sm.compound_id=? AND sm.sample_type='pure'
-        ORDER BY sm.temperature_c,sm.measurement_id""", con, params=(compound_id,))
+def measurements(compound_id: int) -> pd.DataFrame:
+    return query("""SELECT sm.temperature_c,sm.epsilon_static,sm.data_kind,sm.doi,s.citation_display,s.source_name AS original_source_name,sm.source_detail,sm.notes FROM static_measurements sm LEFT JOIN sources s ON s.id=sm.source_id WHERE sm.compound_id=? AND sm.sample_type='pure' ORDER BY sm.temperature_c,sm.measurement_id""", (compound_id,))
 
+def find_items(frame: pd.DataFrame, text: str) -> pd.DataFrame:
+    if not text.strip(): return frame.iloc[0:0]
+    fields = frame[["name_en", "cas", "smiles"]].fillna("").astype(str)
+    return frame[fields.apply(lambda col: col.str.contains(text, case=False, regex=False)).any(axis=1)]
 
-def matches(frame: pd.DataFrame, query: str) -> pd.DataFrame:
-    if not query.strip():
-        return frame.iloc[0:0]
-    fields = frame[["name_en", "name_cn", "cas", "smiles"]].fillna("").astype(str)
-    return frame[fields.apply(lambda col: col.str.contains(query, case=False, regex=False)).any(axis=1)]
+def sig3(value: object) -> str: return "—" if pd.isna(value) else f"{float(value):.3g}"
+def metric(label: str, value: object, unit: str = "") -> str:
+    suffix = f'<span class="unit">{html.escape(unit)}</span>' if not pd.isna(value) and unit else ""
+    return f'<div class="metric"><div class="metric-label">{html.escape(label)}</div><div class="metric-value">{sig3(value)}{suffix}</div></div>'
 
-
-if not DB.exists():
-    st.error("未找到 SQLite 数据库。请确认仓库保留了 deliverables/dielectric_static_only_database/dielectric_static_only.db。")
-    st.stop()
-
-compounds = load_compounds()
-st.markdown("""<div class="hero"><h1>静态介电常数数据库</h1><p>纯物质与二元混合物的静态介电常数 εs 查询。仅收录静态数据，不包含复介电字段。</p></div>""", unsafe_allow_html=True)
+if not DB.exists(): st.error("Database file not found: data/dielectric_static_only.db"); st.stop()
+items = compounds()
+st.markdown("""<div class="topbar"><div style="display:flex;align-items:center;justify-content:space-between;gap:14px"><div style="display:flex;align-items:center"><span class="brand">Static Dielectric Database</span><span class="tagline">Static dielectric constants for pure liquids and binary mixtures. Complex dielectric properties are excluded.</span></div><div style="display:flex;gap:8px"><span class="nav active">Pure Compound</span><span class="nav">Mixture</span><span class="nav">Data Overview</span><span class="nav">Model Prediction</span></div></div></div>""", unsafe_allow_html=True)
 with st.container():
-    st.markdown('<div class="search-shell">', unsafe_allow_html=True)
-    left, action, status = st.columns([7, 1, 4], vertical_alignment="bottom")
-    query = left.text_input("检索", value="Methanol", placeholder="名称、CAS 或 SMILES，例如：Methanol、67-56-1", label_visibility="collapsed")
-    action.button("检索", type="primary", use_container_width=True)
-    status.caption("🟢 本地 SQLite 数据库已连接")
-    st.markdown('</div>', unsafe_allow_html=True)
-
-hits = matches(compounds, query)
-if query and hits.empty:
-    st.info("没有找到匹配物质。")
-    st.stop()
-if not query:
-    st.info("输入物质名称、CAS 或 SMILES，查询静态介电常数 εs。系统不展示复介电实部、虚部或频率字段。")
-    st.stop()
-
-labels = hits.apply(lambda r: f"{r.name_en} | {r.cas or '无 CAS'}", axis=1)
-exact = hits[hits.name_en.fillna("").str.casefold() == query.strip().casefold()]
-selected_index = labels.index.get_loc(exact.index[0]) if not exact.empty else 0
-selected_label = st.selectbox("确认物质", labels.tolist(), index=selected_index) if len(hits) > 1 else labels.iloc[0]
-item = hits.loc[labels[labels == selected_label].index[0]]
-records = load_records(int(item.id))
-
-st.markdown(f'''<section class="section-card"><div class="eyebrow">Compound profile</div><div class="compound-name">{html.escape(str(item.name_en))}</div><div class="compound-meta">{html.escape(str(item.name_cn or ''))}　|　CAS {html.escape(str(item.cas or '未收录'))}　|　{html.escape(str(item.molecular_formula or ''))}</div>''', unsafe_allow_html=True)
-st.markdown("<div class='eyebrow' style='margin-top:22px'>物性数据</div><div style='color:#718198;font-size:12px'>字段保留原始值；空值表示当前未收录。</div>", unsafe_allow_html=True)
-metrics = [
-    ("分子量 Mass", item.mass_g_mol, "g/mol"), ("偶极矩 Dipole moment", item.dipole_moment_d, "D"),
-    ("熔点 Melting point", item.melting_point_c, "°C"), ("沸点 Boiling point", item.boiling_point_c, "°C"),
-    ("密度 Density", item.density_g_cm3, "g/cm³"), ("折射率 Refractive index", item.refractive_index, ""),
-    ("摩尔体积 Molar volume", item.molar_volume_cm3_mol, "cm³/mol"), ("极化率 Polarizability", item.polarizability_a3, "Å³"),
-    ("LogP", item.logp, ""), ("极性表面积 PSA", item.polar_surface_area_a2, "Å²"),
-    ("H-bond acceptors", item.hbond_acceptors, ""), ("H-bond donors", item.hbond_donors, ""),
-]
-
-def format_value(value: object) -> str:
-    return "—" if pd.isna(value) else f"{float(value):.3g}"
-
-cards = "".join(f'''<div class="metric-card"><div class="metric-label">{html.escape(name)}</div><div class="metric-value">{format_value(value)}<span class="metric-unit">{html.escape(unit) if not pd.isna(value) else ''}</span></div></div>''' for name, value, unit in metrics)
-st.markdown(f'<div class="metric-grid">{cards}</div></section>', unsafe_allow_html=True)
-
-with st.expander("全部物性字段与不同条件下的原始值"):
-    st.dataframe(pd.DataFrame([item]).drop(columns=["id"]), use_container_width=True, hide_index=True)
-
-st.divider()
-first, download = st.columns([9, 1])
-first.subheader("静态介电常数随温度变化")
-first.caption("每个点为一条原始静态记录。不同来源的同温度记录不会被静默合并。")
-download.download_button("下载 CSV", records.to_csv(index=False).encode("utf-8-sig"), "static_dielectric_records.csv", "text/csv")
-if records.empty:
-    st.warning("该物质没有温度完整的纯物质静态介电常数记录。")
-else:
-    chart = records[["temperature_c", "epsilon_static", "data_kind"]].rename(columns={"temperature_c": "Temperature / °C", "epsilon_static": "εs"})
-    st.scatter_chart(chart, x="Temperature / °C", y="εs", color="data_kind", use_container_width=True, height=360)
-
-st.divider()
-st.subheader("数据来源", anchor="数据来源")
-st.caption(f"当前显示 {len(records):,} 条纯物质静态记录。")
-columns = ["temperature_c", "epsilon_static", "data_kind", "citation_display", "original_source_name", "doi", "source_detail", "notes"]
-st.dataframe(records[columns], use_container_width=True, hide_index=True, height=420)
+    st.markdown('<div class="search-row">', unsafe_allow_html=True)
+    s1,s2,s3=st.columns([8,1.2,4])
+    search_text=s1.text_input("Search",value="Methanol",placeholder="Compound name, CAS, or SMILES",label_visibility="collapsed")
+    s2.button("Search",type="primary",use_container_width=True)
+    s3.markdown('<div class="connection">Local SQLite database connected</div>',unsafe_allow_html=True)
+    st.markdown('</div>',unsafe_allow_html=True)
+hits=find_items(items,search_text)
+if hits.empty: st.info("No matching compound was found."); st.stop()
+exact=hits[hits.name_en.fillna("").str.casefold()==search_text.strip().casefold()]
+selected=exact.iloc[0] if not exact.empty else hits.iloc[0]
+if len(hits)>1:
+    options=hits.index.tolist(); default=options.index(selected.name)
+    index=st.selectbox("Compound",options,index=default,format_func=lambda i:f"{items.loc[i,'name_en']} | {items.loc[i,'cas'] or 'No CAS'}")
+    selected=items.loc[index]
+records=measurements(int(selected.id))
+nearest=records.iloc[(records.temperature_c-25).abs().argsort().iloc[0]] if not records.empty else None
+tmin=records.temperature_c.min() if not records.empty else None; tmax=records.temperature_c.max() if not records.empty else None
+side,main=st.columns([1.3,5],gap="large")
+with side:
+    st.markdown('<div class="panel side-panel">',unsafe_allow_html=True); st.markdown('<div class="structure">ε<sub>s</sub></div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="compound">{html.escape(str(selected.name_en))}</div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="meta"><div class="meta-row"><b>CAS No.</b><span>{html.escape(str(selected.cas or "—"))}</span></div><div class="meta-row"><b>Formula</b><span>{html.escape(str(selected.molecular_formula or "—"))}</span></div><div class="meta-row"><b>Material type</b><span>Pure compound</span></div></div><div class="side-nav"><div>Static dielectric properties</div><div>Basic properties</div><div>Experimental records</div></div></div>',unsafe_allow_html=True)
+with main:
+    st.markdown('<div class="section-title">Static dielectric properties</div>',unsafe_allow_html=True)
+    eps=nearest.epsilon_static if nearest is not None else None; temp=nearest.temperature_c if nearest is not None else None
+    st.markdown(f'<div class="summary-grid"><div class="summary primary"><div class="summary-label">Static dielectric constant ε<sub>s</sub></div><div class="summary-value">{sig3(eps)}</div><div class="summary-note">at {sig3(temp)} °C</div></div><div class="summary"><div class="summary-label">Temperature range</div><div class="summary-value">{sig3(tmin)} – {sig3(tmax)} °C</div><div class="summary-note">reported measurement temperatures</div></div><div class="summary"><div class="summary-label">Data points</div><div class="summary-value">{len(records):,}</div><div class="summary-note">static dielectric records</div></div></div>',unsafe_allow_html=True)
+    st.markdown('<div class="section-title">ε<sub>s</sub> temperature dependence</div><div class="chart-shell">',unsafe_allow_html=True)
+    if records.empty: st.info("No temperature-complete static dielectric records are available.")
+    else:
+        chart=records.groupby("temperature_c",as_index=False).epsilon_static.median().rename(columns={"temperature_c":"T (°C)","epsilon_static":"εs"})
+        st.line_chart(chart,x="T (°C)",y="εs",height=260,use_container_width=True)
+    st.markdown('</div>',unsafe_allow_html=True)
+    st.markdown('<div class="section-title">Basic properties</div>',unsafe_allow_html=True)
+    cards=[metric("Molar mass",selected.mass_g_mol,"g/mol"),metric("Dipole moment",selected.dipole_moment_d,"D"),metric("Melting point",selected.melting_point_c,"°C"),metric("Boiling point",selected.boiling_point_c,"°C"),metric("Density",selected.density_g_cm3,"g/cm³"),metric("Refractive index",selected.refractive_index),metric("Molar volume",selected.molar_volume_cm3_mol,"cm³/mol"),metric("Polarizability",selected.polarizability_a3,"Å³"),metric("LogP",selected.logp),metric("H-bond acceptors",selected.hbond_acceptors),metric("H-bond donors",selected.hbond_donors)]
+    st.markdown('<div class="metric-grid">'+''.join(cards)+'</div><br><div class="section-title">Original static dielectric records</div>',unsafe_allow_html=True)
+    st.caption("Every row is an unmodified static-dielectric record. Pressure is not available in the current database.")
+    shown=records[["temperature_c","epsilon_static","citation_display","original_source_name","doi"]].copy(); shown["citation_display"]=shown.citation_display.fillna(shown.original_source_name)
+    shown=shown.drop(columns=["original_source_name"]).rename(columns={"temperature_c":"T (°C)","epsilon_static":"εs","citation_display":"Source","doi":"DOI"})
+    st.dataframe(shown,use_container_width=True,hide_index=True,height=280)
+    st.download_button("Download CSV",records.to_csv(index=False).encode("utf-8-sig"),"static_dielectric_records.csv","text/csv")
