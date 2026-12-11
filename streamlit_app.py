@@ -20,6 +20,18 @@ st.markdown("""<style>
 </style>""", unsafe_allow_html=True)
 
 
+st.markdown("""<style>
+.inline-summary{height:72px!important;padding:4px 5px!important;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.inline-summary-label{font-size:10px;line-height:1.15}
+.inline-summary-value{font-size:17px;line-height:1.15;margin:0}
+.inline-summary-note{font-size:9px;line-height:1.15;margin:0;white-space:nowrap}
+.reference-heading{font-size:17px;font-weight:800;color:#0b2059;line-height:1.4;margin:0 0 12px;padding:0}
+.mix-footer-title{font-size:16px;font-weight:800;color:#0b2059;line-height:1.3;margin:0}
+.st-key-mix_composition_download button,.st-key-mix_temperature_download button{height:38px!important;min-height:38px!important;font-size:12px!important;padding:0 12px!important}
+.st-key-mixture_composition_panel, .st-key-mixture_temperature_panel {padding: 12px!important}
+.st-key-mixture_composition_panel .stDownloadButton button, .st-key-mixture_temperature_panel .stDownloadButton button {height:36px!important;min-height:36px!important;max-width:165px!important;font-size:12px!important;padding:0 8px!important}
+</style>""", unsafe_allow_html=True)
+
 def sql(statement: str, params: tuple = ()) -> pd.DataFrame:
     with sqlite3.connect(DB) as con:
         return pd.read_sql_query(statement, con, params=params)
@@ -168,12 +180,13 @@ if page == "Pure Components":
             with download_col:
                 plotted = records.groupby("temperature_c", as_index=False).epsilon_static.median().rename(columns={"temperature_c": "Temperature (°C)", "epsilon_static": "εs"})
                 st.download_button("Download source data", plotted.to_csv(index=False).encode("utf-8-sig"), "pure_temperature_dependence.csv", "text/csv", use_container_width=True)
-            chart(plotted, "Temperature (°C)", "εs", 220)
+            st.markdown('<div style="height: 16px"></div>', unsafe_allow_html=True)
+            chart(plotted, "Temperature (°C)", "εs", 200)
             st.markdown('<div class="chart-card-title">Temperature Dependence</div>', unsafe_allow_html=True)
     with ref_col:
         with st.container(border=True, height=360):
-            st.markdown('<div class="chart-card-title">References</div>', unsafe_allow_html=True)
-            st.dataframe(reference_summary(records), use_container_width=True, hide_index=True, height=280)
+            st.markdown('<div class="reference-heading">References</div>', unsafe_allow_html=True)
+            st.dataframe(reference_summary(records), use_container_width=True, hide_index=True, height=260)
 
 elif page == "Binary Mixtures":
     components = mixture_components()
@@ -212,23 +225,21 @@ elif page == "Binary Mixtures":
                 st.markdown(f'<div class="summary-grid"><div class="summary"><div class="summary-label">Data points</div><div class="summary-value">{len(mix)}</div></div><div class="summary"><div class="summary-label">Temperature range</div><div class="summary-value">{sig3(mix.temperature_c.min())} – {sig3(mix.temperature_c.max())} °C</div></div><div class="summary"><div class="summary-label">Composition range</div><div class="summary-value">{sig3(mix.x_component1.min())} – {sig3(mix.x_component1.max())}</div><div class="summary-note">x({html.escape(first_name)})</div></div></div>', unsafe_allow_html=True)
             c1, c2 = st.columns(2)
             with c1:
-                with st.container(border=True, height=330):
+                with st.container(border=True, key="mixture_composition_panel"):
                     plotted = mix.groupby("x_component1", as_index=False).epsilon_static.median().rename(columns={"x_component1": f"x({first_name})", "epsilon_static": "εs"})
                     chart(plotted, f"x({first_name})", "εs", 200)
-                    st.markdown('<div class="chart-footer-spacer"></div>', unsafe_allow_html=True)
-                    chart_label, chart_download = st.columns([1.65, 1.35], gap="small")
+                    chart_label, chart_download = st.columns([1.5, 1], gap="small", vertical_alignment="center")
                     with chart_label:
-                        st.markdown('<div class="chart-card-title">Composition Dependence</div>', unsafe_allow_html=True)
+                        st.markdown('<div class="mix-footer-title">Composition Dependence</div>', unsafe_allow_html=True)
                     with chart_download:
                         st.download_button("Download source data", plotted.to_csv(index=False).encode("utf-8-sig"), "mixture_composition_dependence.csv", "text/csv", key="mix_composition_download", use_container_width=True)
             with c2:
-                with st.container(border=True, height=330):
+                with st.container(border=True, key="mixture_temperature_panel"):
                     plotted = mix.groupby("temperature_c", as_index=False).epsilon_static.median().rename(columns={"temperature_c": "Temperature (°C)", "epsilon_static": "εs"})
                     chart(plotted, "Temperature (°C)", "εs", 200)
-                    st.markdown('<div class="chart-footer-spacer"></div>', unsafe_allow_html=True)
-                    chart_label, chart_download = st.columns([1.65, 1.35], gap="small")
+                    chart_label, chart_download = st.columns([1.5, 1], gap="small", vertical_alignment="center")
                     with chart_label:
-                        st.markdown('<div class="chart-card-title">Temperature Dependence</div>', unsafe_allow_html=True)
+                        st.markdown('<div class="mix-footer-title">Temperature Dependence</div>', unsafe_allow_html=True)
                     with chart_download:
                         st.download_button("Download source data", plotted.to_csv(index=False).encode("utf-8-sig"), "mixture_temperature_dependence.csv", "text/csv", key="mix_temperature_download", use_container_width=True)
 
