@@ -35,6 +35,17 @@ st.markdown("""<style>
 .st-key-mixture_composition_panel .stDownloadButton button, .st-key-mixture_temperature_panel .stDownloadButton button {height:36px!important;min-height:36px!important;max-width:165px!important;font-size:12px!important;padding:0 8px!important}
 </style>""", unsafe_allow_html=True)
 
+st.markdown("""<style>
+:root {--primary-color:#1463e6;}
+[data-testid="stSegmentedControl"] button[aria-pressed="true"],
+[data-testid="stSegmentedControl"] button[aria-selected="true"],
+[data-testid="stSegmentedControl"] button[kind="segmented_controlActive"] {background:#1463e6!important;color:white!important;border-color:#1463e6!important;}
+[data-testid="stButton"] button[kind="primary"] {color:white!important;border-color:#1463e6!important;}
+[data-testid="stSlider"] [role="slider"] {background:#1463e6!important;border-color:#1463e6!important;}
+[data-testid="stSlider"] [data-testid="stThumbValue"], [data-testid="stSlider"] [data-testid="stTickBarMin"], [data-testid="stSlider"] [data-testid="stTickBarMax"] {color:#1463e6!important;}
+.unit {margin-left:5px!important;}.basic-grid,.summary-grid{padding-bottom:0!important;}.summary-value{white-space:normal!important;font-size:21px!important;}.mix-summary{grid-template-columns:repeat(4,minmax(0,1fr));}.reference-scroll{max-height:410px;overflow:auto;}.references-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:auto;}.references-table th,.references-table td{padding:9px 8px;border-bottom:1px solid #dce6f3;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere;}.references-table th{background:#e9f1fc;position:sticky;top:0;}.references-table td:last-child{text-align:right;}.references-table td:nth-child(2){min-width:105px;}@media(max-width:1000px){.basic-grid,.mix-summary{grid-template-columns:repeat(2,minmax(0,1fr));}}
+</style>""", unsafe_allow_html=True)
+
 def sql(statement: str, params: tuple = ()) -> pd.DataFrame:
     with sqlite3.connect(DB) as con:
         return pd.read_sql_query(statement, con, params=params)
@@ -49,8 +60,14 @@ def all_compounds() -> pd.DataFrame:
 
 
 @st.cache_data(show_spinner=False)
+def pressure_expression():
+    columns = set(sql("PRAGMA table_info(static_measurements)")["name"])
+    return "m.pressure_mpa" if "pressure_mpa" in columns else "NULL AS pressure_mpa"
+
+
+@st.cache_data(show_spinner=False)
 def pure_records(compound_id: int) -> pd.DataFrame:
-    return sql("""SELECT m.temperature_c,m.epsilon_static,m.data_kind,m.doi,s.citation_display,s.source_name
+    return sql(f"""SELECT m.*,s.citation_display,s.source_name,{pressure_expression()}
     FROM static_measurements m LEFT JOIN sources s ON s.id=m.source_id
     WHERE m.sample_type='pure' AND m.compound_id=? ORDER BY m.temperature_c,m.measurement_id""", (compound_id,))
 
@@ -64,8 +81,8 @@ def mixture_components() -> pd.DataFrame:
 
 @st.cache_data(show_spinner=False)
 def mixture_records(first_id: int, second_id: int) -> pd.DataFrame:
-    return sql("""SELECT m.component1_id,m.component2_id,a.name_en AS component1_name,b.name_en AS component2_name,
-    m.x1,m.x2,m.composition_basis,m.temperature_c,m.epsilon_static,m.doi,s.citation_display,s.source_name
+    return sql(f"""SELECT m.*,a.name_en AS component1_name,b.name_en AS component2_name,
+    s.citation_display,s.source_name,{pressure_expression()}
     FROM static_measurements m JOIN compounds a ON a.id=m.component1_id JOIN compounds b ON b.id=m.component2_id
     LEFT JOIN sources s ON s.id=m.source_id WHERE m.sample_type='mixture' AND
     ((m.component1_id=? AND m.component2_id=?) OR (m.component1_id=? AND m.component2_id=?))
@@ -96,13 +113,53 @@ def histogram_frame(values: pd.Series, label: str) -> pd.DataFrame:
     return pd.DataFrame({label: counts.index.astype(str), "Records": counts.values})
 
 
-def chart(frame: pd.DataFrame, x: str, y: str, height: int = 300) -> None:
-    if frame.empty:
+def chart(frame: pd.DataFrame, x: str, x_title: str, color_field: str, color_title: str, conditions: list[str], height: int = 310) -> None:
+    # Preserve every original observation. Never average across experimental conditions.
+    f = frame.copy().dropna(subset=[x, "epsilon_static"])
+    if f.empty:
         st.info("No records are available for the selected conditions.")
-    else:
-        st.vega_lite_chart(frame, {"mark": {"type": "point", "filled": True, "size": 58, "color": "#1464e8"},
-        "encoding": {"x": {"field": x, "type": "quantitative", "title": x, "axis": {"format": ".3f"}}, "y": {"field": y, "type": "quantitative", "title": y, "axis": {"format": ".3f"}}, "tooltip": [{"field": x, "type": "quantitative", "format": ".3f"}, {"field": y, "type": "quantitative", "format": ".3f"}]},
-            "height": height, "background": None, "config": {"view": {"stroke": None, "fill": "transparent"}, "axis": {"gridColor": "#dce6f3", "domainColor": "#8393aa", "tickColor": "#8393aa", "labelColor": "#52627b", "titleColor": "#334866"}}}, use_container_width=True)
+        return
+    f["Reference"] = f.citation_display.fillna(f.source_name).fillna("Unspecified source")
+    f["Source key"] = f.source_id.astype(str) + " | " + f["Reference"]
+    f["Series"] = f.groupby(["Source key", "pressure_mpa", "data_kind", *conditions], dropna=False).ngroup().astype(str)
+    f["Pressure (MPa)"] = f.pressure_mpa.map(sig3)
+    f["Temperature (°C)"] = f.temperature_c.map(sig3)
+    f["Dielectric constant"] = f.epsilon_static.map(sig3)
+    if "x_component1" in f:
+        f["Composition"] = f.x_component1.map(sig3)
+    f["Color group"] = f[color_field].map(lambda value: str(value) if pd.notna(value) else "Unspecified") if color_field != "Reference" else f["Reference"]
+    # Do not connect unknown-pressure groups or ambiguous repeat x values.
+    ambiguous = f.duplicated(["Series", x], keep=False).groupby(f.Series).transform("any")
+    f["Connect"] = (~ambiguous & f.pressure_mpa.notna() & f.source_id.notna() & f.data_kind.notna())
+    for condition in conditions:
+        f["Connect"] &= f[condition].notna()
+    encoding = {"x": {"field": x, "type": "quantitative", "title": x_title, "axis": {"format": "~g"}, "scale": {"zero": False}},
+                "y": {"field": "epsilon_static", "type": "quantitative", "title": "εs", "axis": {"format": "~g"}, "scale": {"zero": False}},
+                "color": {"field": "Color group", "type": "nominal", "title": color_title, "legend": {"orient": "bottom", "labelLimit": 180, "symbolLimit": 12}}}
+    tooltip = [{"field": k, "type": "nominal"} for k in ["Reference", "Temperature (°C)", "Pressure (MPa)", "Dielectric constant", "data_kind"] + (["Composition"] if "Composition" in f else [])]
+    st.vega_lite_chart(f, {"layer": [
+        {"mark": {"type": "point", "filled": True, "size": 40, "opacity": 0.85}, "encoding": {**encoding, "tooltip": tooltip}}],
+        "height": height, "background": None, "config": {"view": {"stroke": None}, "axis": {"gridColor": "#e1e8f1", "labelColor": "#52627b", "titleColor": "#334866"}}}, use_container_width=True)
+    if (~f.Connect).any():
+        st.caption("Uncertain conditions or repeated coordinates are shown as points only.")
+
+
+def summary_card(label, value, note=""):
+    return f'<div class="summary"><div class="summary-label">{html.escape(label)}</div><div class="summary-value">{html.escape(str(value))}</div><div class="summary-note">{html.escape(note)}</div></div>'
+
+
+def references_panel(records):
+    panel_title("References")
+    refs = reference_summary(records)
+    # HTML allows full citation text to wrap rather than being clipped.
+    st.markdown('<div class="reference-scroll">' + refs.to_html(index=False, escape=True, classes="references-table", border=0) + '</div>', unsafe_allow_html=True)
+
+
+def download_records(records, name, key):
+    st.download_button("Download source data", records.to_csv(index=False).encode("utf-8-sig"), name, "text/csv", key=key, use_container_width=True)
+
+
+BASIS_LABELS = {"mole_fraction": "Mole fraction", "mass_fraction": "Mass fraction", "volume_fraction": "Volume fraction", "molarity": "Molarity", "salt_molarity": "Salt molarity"}
 
 
 def reference_summary(frame: pd.DataFrame) -> pd.DataFrame:
@@ -147,7 +204,8 @@ if page == "Pure Components":
         chosen_index = st.selectbox("Compound", options, index=default, format_func=lambda i: f"{items.loc[i, 'name_en']} | {items.loc[i, 'cas'] or 'No CAS'}")
         chosen = items.loc[chosen_index]
     records = pure_records(int(chosen.id))
-    nearest = records.iloc[(records.temperature_c - 25).abs().argsort().iloc[0]] if not records.empty else None
+    valid = records.dropna(subset=["temperature_c", "epsilon_static"])
+    nearest = valid.loc[(valid.temperature_c - 25).abs().idxmin()] if not valid.empty else None
     st.markdown(f'<div class="compound-card"><span class="compound-name">{html.escape(str(chosen.name_en))}</span><span class="header-meta">　 CAS: {html.escape(str(chosen.cas or "—"))}　 |　 Molecular formula: {html.escape(str(chosen.molecular_formula or "—"))}　 |　 SMILES: {html.escape(str(chosen.smiles or "—"))}</span></div>', unsafe_allow_html=True)
     cards = [
         metric("Molar mass", chosen.mass_g_mol, "g/mol"),
@@ -170,33 +228,30 @@ if page == "Pure Components":
     ref_temp = nearest.temperature_c if nearest is not None else None
     tmin = records.temperature_c.min() if not records.empty else None
     tmax = records.temperature_c.max() if not records.empty else None
-    chart_col, ref_col = st.columns([1, 1.08], gap="small")
+    chart_col, ref_col = st.columns([1, 1], gap="small")
     with chart_col:
-        with st.container(border=True, height=400):
-            stat_1, stat_2, stat_3, download_col = st.columns(4, gap="small")
-            with stat_1:
-                st.markdown(f'<div class="inline-summary"><div class="inline-summary-label">Static dielectric constant ε<sub>s</sub></div><div class="inline-summary-value">{sig3(eps)}</div><div class="inline-summary-note">at {sig3(ref_temp)} °C</div></div>', unsafe_allow_html=True)
-            with stat_2:
-                st.markdown(f'<div class="inline-summary"><div class="inline-summary-label">Temperature range</div><div class="inline-summary-value">{sig3(tmin)} – {sig3(tmax)} °C</div></div>', unsafe_allow_html=True)
-            with stat_3:
-                st.markdown(f'<div class="inline-summary"><div class="inline-summary-label">Data points</div><div class="inline-summary-value">{len(records)}</div></div>', unsafe_allow_html=True)
-            with download_col:
-                plotted = records.groupby("temperature_c", as_index=False).epsilon_static.median().rename(columns={"temperature_c": "Temperature (°C)", "epsilon_static": "εs"})
-                st.download_button("Download source data", plotted.to_csv(index=False).encode("utf-8-sig"), "pure_temperature_dependence.csv", "text/csv", use_container_width=True)
-            st.markdown('<div style="height: 24px"></div>', unsafe_allow_html=True)
-            chart(plotted, "Temperature (°C)", "εs", 200)
-            st.markdown('<div class="chart-card-title">Temperature Dependence</div>', unsafe_allow_html=True)
+        with st.container(border=True):
+            s1, s2, s3, s4 = st.columns(4, gap="small")
+            s1.markdown(summary_card("Static dielectric constant εs", sig3(eps), f"at {sig3(ref_temp)} °C" if pd.notna(ref_temp) else "No data"), unsafe_allow_html=True)
+            s2.markdown(summary_card("Temperature range", f"{sig3(tmin)} – {sig3(tmax)} °C"), unsafe_allow_html=True)
+            s3.markdown(summary_card("Data points", len(records)), unsafe_allow_html=True)
+            with s4:
+                download_records(records, "pure_temperature_dependence.csv", "pure_download")
+            chart(records, "temperature_c", "Temperature (°C)", "Reference", "Reference", [], 300)
+            panel_title("Temperature Dependence")
     with ref_col:
-        with st.container(border=True, height=400):
-            st.markdown('<div class="reference-heading">References</div>', unsafe_allow_html=True)
-            st.dataframe(reference_summary(records), use_container_width=True, hide_index=True, height=260)
+        with st.container(border=True):
+            references_panel(records)
 
 elif page == "Binary Mixtures":
     components = mixture_components()
     names = components.name_en.tolist()
+    if not names:
+        st.info("No binary mixture records are available.")
+        st.stop()
     default_a = names.index("Methanol") if "Methanol" in names else 0
     default_b = names.index("Water") if "Water" in names else min(1, len(names)-1)
-    controls, body = st.columns([2, 4], gap="large")
+    controls, body = st.columns([2, 4], gap="small")
     with controls:
         with st.container(border=True):
             panel_title("Mixture Query")
@@ -206,13 +261,16 @@ elif page == "Binary Mixtures":
             second_id = int(components.loc[components.name_en == second_name, "id"].iloc[0])
             mix = mixture_records(first_id, second_id)
             available_basis = sorted(mix.composition_basis.dropna().unique().tolist())
-            basis = st.selectbox("Composition basis", available_basis) if available_basis else None
+            basis = st.selectbox("Composition basis", available_basis, format_func=lambda v: BASIS_LABELS.get(v, v.replace("_", " ").capitalize())) if available_basis else None
             if basis:
                 mix = mix[mix.composition_basis == basis]
-            if not mix.empty:
+            if not mix.empty and mix.temperature_c.notna().any():
                 low, high = float(mix.temperature_c.min()), float(mix.temperature_c.max())
-                t_range = st.slider("Temperature range (°C)", low, high, (low, high))
-                mix = mix[mix.temperature_c.between(*t_range)]
+                if low < high:
+                    t_range = st.slider("Temperature range (°C)", low, high, (low, high))
+                    mix = mix[mix.temperature_c.between(*t_range)]
+                else:
+                    st.caption(f"Temperature: {sig3(low)} °C")
     with body:
         if mix.empty:
             st.info("No mixture records match the selected conditions.")
@@ -221,30 +279,26 @@ elif page == "Binary Mixtures":
             direct = mix.component1_id == first_id
             mix["x_component1"] = mix.x1.where(direct, mix.x2)
             mix["x_component2"] = mix.x2.where(direct, mix.x1)
-            basis_label = {"mole_fraction": "Mole fraction", "mass_fraction": "Mass fraction", "volume_fraction": "Volume fraction", "molarity": "Molarity", "salt_molarity": "Salt molarity"}.get(basis, basis or "Not specified")
+            basis_label = BASIS_LABELS.get(basis, basis or "Not specified")
             st.markdown(f'<div class="compound-card"><span class="compound-name">{html.escape(first_name)} – {html.escape(second_name)}</span><span class="header-meta">　 Composition basis: {html.escape(basis_label)}</span></div>', unsafe_allow_html=True)
             with st.container(border=True):
                 panel_title("Static Dielectric Properties")
-                st.markdown(f'<div class="summary-grid"><div class="summary"><div class="summary-label">Data points</div><div class="summary-value">{len(mix)}</div></div><div class="summary"><div class="summary-label">Temperature range</div><div class="summary-value">{sig3(mix.temperature_c.min())} – {sig3(mix.temperature_c.max())} °C</div></div><div class="summary"><div class="summary-label">Composition range</div><div class="summary-value">{sig3(mix.x_component1.min())} – {sig3(mix.x_component1.max())}</div><div class="summary-note">x({html.escape(first_name)})</div></div></div>', unsafe_allow_html=True)
-            c1, c2 = st.columns(2)
+                cards = [summary_card("Data points", len(mix)), summary_card("Temperature range", f"{sig3(mix.temperature_c.min())} – {sig3(mix.temperature_c.max())} °C"),
+                         summary_card("Composition range", f"{sig3(mix.x_component1.min())} – {sig3(mix.x_component1.max())}")]
+                st.markdown('<div class="summary-grid">' + ''.join(cards) + '</div>', unsafe_allow_html=True)
+            c1, c2 = st.columns(2, gap="small")
             with c1:
                 with st.container(border=True, key="mixture_composition_panel"):
-                    plotted = mix.groupby("x_component1", as_index=False).epsilon_static.median().rename(columns={"x_component1": f"x({first_name})", "epsilon_static": "εs"})
-                    chart(plotted, f"x({first_name})", "εs", 200)
-                    chart_label, chart_download = st.columns([1.5, 1], gap="small", vertical_alignment="center")
-                    with chart_label:
-                        st.markdown('<div class="mix-footer-title">Composition Dependence</div>', unsafe_allow_html=True)
-                    with chart_download:
-                        st.download_button("Download source data", plotted.to_csv(index=False).encode("utf-8-sig"), "mixture_composition_dependence.csv", "text/csv", key="mix_composition_download", use_container_width=True)
+                    chart(mix, "x_component1", f"{basis_label} of {first_name}", "temperature_c", "Temperature (°C)", ["temperature_c"], 290)
+                    label, button = st.columns([1.5, 1], vertical_alignment="center")
+                    with label: panel_title("Composition Dependence")
+                    with button: download_records(mix, "mixture_composition_dependence.csv", "mix_composition_download")
             with c2:
                 with st.container(border=True, key="mixture_temperature_panel"):
-                    plotted = mix.groupby("temperature_c", as_index=False).epsilon_static.median().rename(columns={"temperature_c": "Temperature (°C)", "epsilon_static": "εs"})
-                    chart(plotted, "Temperature (°C)", "εs", 200)
-                    chart_label, chart_download = st.columns([1.5, 1], gap="small", vertical_alignment="center")
-                    with chart_label:
-                        st.markdown('<div class="mix-footer-title">Temperature Dependence</div>', unsafe_allow_html=True)
-                    with chart_download:
-                        st.download_button("Download source data", plotted.to_csv(index=False).encode("utf-8-sig"), "mixture_temperature_dependence.csv", "text/csv", key="mix_temperature_download", use_container_width=True)
+                    chart(mix, "temperature_c", "Temperature (°C)", "x_component1", f"{basis_label} of {first_name}", ["x_component1", "x_component2"], 290)
+                    label, button = st.columns([1.5, 1], vertical_alignment="center")
+                    with label: panel_title("Temperature Dependence")
+                    with button: download_records(mix, "mixture_temperature_dependence.csv", "mix_temperature_download")
 
 elif page == "Data Overview":
     all_records = sql("SELECT sample_type,compound_id,component1_id,component2_id,temperature_c,epsilon_static,source_id FROM static_measurements")
