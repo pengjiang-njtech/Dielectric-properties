@@ -16,7 +16,7 @@ st.markdown("""<style>
 header[data-testid="stHeader"]{display:none}.stApp{background:#f6f9fd;color:#071856}.block-container{max-width:1660px;padding:0 1.5rem 2.5rem}.topbar{margin:0 -1.5rem 18px;padding:12px 2.3rem;background:#ffffff;border-bottom:2px solid #3375ee}.brand{font-size:27px;font-weight:800;letter-spacing:-.8px}.nav div{padding:9px 15px;text-align:center;font-size:14px;font-weight:750;border-radius:9px;color:#071856}.nav .active{background:#1463e6;color:#fff;box-shadow:none}.search div[data-testid="stTextInput"] input{height:2.85rem;border:1px solid #aac7fb;border-radius:10px;background:#fff;font-size:16px}.search div[data-testid="stButton"]>button{height:2.85rem;border:0!important;border-radius:10px;background:#1463e6!important;font-size:16px;font-weight:750}.compound-card,.section{background:#fff;border:1px solid #d6e5fb;border-radius:17px;box-shadow:none}.compound-card{padding:15px 20px;margin:4px 0 14px}.compound-name{font-size:30px;font-weight:800}.header-meta{font-size:15px;color:#344d80;padding-top:8px}.section{padding:10px 14px 15px;margin:14px 0}.section-heading{background:#dbe9fc;margin:-10px -14px 12px;padding:8px 22px;border-radius:16px 16px 0 0;font-size:20px;font-weight:800}.metric-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}.metric{background:#f1f5fb;border-radius:10px;padding:11px;min-height:78px;text-align:center}.metric-label{font-size:12px;font-weight:650;color:#263d70}.metric-value{font-size:20px;font-weight:800;line-height:1.15;margin-top:7px}.unit{font-size:12px;font-weight:500;margin-left:2px}.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.summary{background:#eef4fc;border-radius:10px;padding:11px 20px;min-height:76px;text-align:center}.summary-label{font-weight:700;color:#19336d}.summary-value{font-size:27px;font-weight:800;margin-top:4px}.summary-note{font-size:12px;color:#536b95}.blank{height:520px;background:#fff;border:1px solid #d6e5fb;border-radius:16px}@media(max-width:1000px){.nav{display:none}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.summary-grid{grid-template-columns:1fr}.block-container{padding:0 .8rem 2rem}.topbar{margin:0 -.8rem 14px;padding:14px 1rem}}
 </style>""", unsafe_allow_html=True)
 st.markdown("""<style>
-.stApp{background:#f6f9fd!important}.topbar{display:none!important}.brand{font-size:25px!important}.compound-card,.section{background:#ffffff!important;border-color:#cbdcf5!important;box-shadow:none!important}.compound-card{margin:3px 0 8px!important;padding:12px 18px!important}.section{margin:8px 0!important;padding:8px 12px 12px!important}.section-heading{margin:-8px -12px 9px!important;padding:7px 18px!important}.metric{background:#f1f5fb!important}.summary{background:#eef4fc!important}.nav .active,div[data-testid="stButton"]>button{background:#1463e6!important;box-shadow:none!important}.section-heading{background:#dbe9fc!important}.query-card{background:#ffffff;border:1px solid #cbdcf5;border-radius:12px;padding:14px 16px;margin:10px 0 14px}.query-label{font-size:13px;font-weight:700;color:#203d71;margin:0 0 8px}.header-divider{height:1px;background:#d6e4f7;margin:7px 0 9px}div[data-testid="stSegmentedControl"] button{font-size:14px;font-weight:700;color:#173466;background:#ffffff;border-color:#d7e2f1}div[data-testid="stSegmentedControl"] button[aria-pressed="true"]{background:#1463e6!important;color:#ffffff!important;border-color:#1463e6}.header-row{padding:8px 0 5px}.basic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.overview-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.basic-grid .metric{min-height:82px}.basic-grid .metric-label{font-size:13px}.basic-grid .metric-value{font-size:21px}div[data-testid="stVerticalBlock"]{gap:.45rem}div[data-testid="stVerticalBlockBorderWrapper"]{background:#ffffff!important;border:1px solid #cbdcf5!important;border-radius:12px!important;box-shadow:none!important}.panel-title{font-size:18px;font-weight:800;color:#0b2059;padding:0 0 8px;margin:0 0 9px;border-bottom:1px solid #dce7f6}.chart-card-title{font-size:17px;font-weight:800;color:#0b2059;padding:0 0 8px;margin:0 0 8px;border-bottom:1px solid #dce7f6}
+.stApp{background:#f6f9fd!important}.topbar{display:none!important}.brand{font-size:25px!important}.compound-card,.section{background:#ffffff!important;border-color:#cbdcf5!important;box-shadow:none!important}.compound-card{margin:3px 0 8px!important;padding:12px 18px!important}.section{margin:8px 0!important;padding:8px 12px 12px!important}.section-heading{margin:-8px -12px 9px!important;padding:7px 18px!important}.metric{background:#f1f5fb!important}.summary{background:#eef4fc!important}.nav .active,div[data-testid="stButton"]>button{background:#1463e6!important;box-shadow:none!important}.section-heading{background:#dbe9fc!important}.query-card{background:#ffffff;border:1px solid #cbdcf5;border-radius:12px;padding:14px 16px;margin:10px 0 14px}.query-label{font-size:13px;font-weight:700;color:#203d71;margin:0 0 8px}.header-divider{height:1px;background:#d6e4f7;margin:7px 0 9px}div[data-testid="stSegmentedControl"] button{font-size:14px;font-weight:700;color:#173466;background:#ffffff;border-color:#d7e2f1}div[data-testid="stSegmentedControl"] button[aria-pressed="true"]{background:#1463e6!important;color:#ffffff!important;border-color:#1463e6}.header-row{padding:8px 0 5px}.basic-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.overview-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.basic-grid .metric{min-height:82px}.basic-grid .metric-label{font-size:13px}.basic-grid .metric-value{font-size:21px}.inline-summary{background:#eef4fc;border-radius:8px;padding:8px 6px;text-align:center;min-height:62px}.inline-summary-label{font-size:11px;font-weight:700;color:#19336d}.inline-summary-value{font-size:18px;font-weight:800;color:#071856;margin-top:3px}.inline-summary-note{font-size:10px;color:#536b95}div[data-testid="stDownloadButton"]>button{height:62px;width:100%;white-space:normal;background:#ffffff!important;color:#0b3f98!important;border:1px solid #b9cdec!important;border-radius:8px!important;font-size:12px;font-weight:700}div[data-testid="stVerticalBlock"]{gap:.45rem}div[data-testid="stVerticalBlockBorderWrapper"]{background:#ffffff!important;border:1px solid #cbdcf5!important;border-radius:12px!important;box-shadow:none!important}.panel-title{font-size:18px;font-weight:800;color:#0b2059;line-height:1.35;padding:0;margin:0 0 10px;border:0}.chart-card-title{font-size:17px;font-weight:800;color:#0b2059;line-height:1.35;padding:0;margin:12px 0 8px;border:0}
 </style>""", unsafe_allow_html=True)
 
 
@@ -87,7 +87,7 @@ def chart(frame: pd.DataFrame, x: str, y: str, height: int = 300) -> None:
     else:
         st.vega_lite_chart(frame, {"mark": {"type": "point", "filled": True, "size": 58, "color": "#1464e8"},
         "encoding": {"x": {"field": x, "type": "quantitative", "title": x, "axis": {"format": ".3f"}}, "y": {"field": y, "type": "quantitative", "title": y, "axis": {"format": ".3f"}}, "tooltip": [{"field": x, "type": "quantitative", "format": ".3f"}, {"field": y, "type": "quantitative", "format": ".3f"}]},
-            "height": height}, use_container_width=True)
+            "height": height, "background": None, "config": {"view": {"stroke": None, "fill": "transparent"}, "axis": {"gridColor": "#dce6f3", "domainColor": "#8393aa", "tickColor": "#8393aa", "labelColor": "#52627b", "titleColor": "#334866"}}}, use_container_width=True)
 
 
 def reference_summary(frame: pd.DataFrame) -> pd.DataFrame:
@@ -134,10 +134,20 @@ if page == "Pure Components":
     records = pure_records(int(chosen.id))
     nearest = records.iloc[(records.temperature_c - 25).abs().argsort().iloc[0]] if not records.empty else None
     st.markdown(f'<div class="compound-card"><span class="compound-name">{html.escape(str(chosen.name_en))}</span><span class="header-meta">　 CAS: {html.escape(str(chosen.cas or "—"))}　 |　 Molecular formula: {html.escape(str(chosen.molecular_formula or "—"))}　 |　 Molecular weight: {sig3(chosen.mass_g_mol)} g/mol</span></div>', unsafe_allow_html=True)
-    cards = [metric("Dipole moment", chosen.dipole_moment_d, "D"), metric("Polarizability", chosen.polarizability_a3, "Å³"),
-        metric("Density", chosen.density_g_cm3, "g/cm³"), metric("Refractive index", chosen.refractive_index),
-        metric("Molar volume", chosen.molar_volume_cm3_mol, "cm³/mol"), metric("Melting point", chosen.melting_point_c, "°C"),
-        metric("Boiling point", chosen.boiling_point_c, "°C"), metric("LogP", chosen.logp)]
+    cards = [
+        metric("Molar mass", chosen.mass_g_mol, "g/mol"),
+        metric("Dipole moment", chosen.dipole_moment_d, "D"),
+        metric("Melting point", chosen.melting_point_c, "°C"),
+        metric("Boiling point", chosen.boiling_point_c, "°C"),
+        metric("Density", chosen.density_g_cm3, "g/cm³"),
+        metric("Refractive index", chosen.refractive_index),
+        metric("Molar volume", chosen.molar_volume_cm3_mol, "cm³/mol"),
+        metric("Polarizability", chosen.polarizability_a3, "Å³"),
+        metric("LogP", chosen.logp),
+        metric("Polar surface area", chosen.polar_surface_area_a2, "Å²"),
+        metric("H-bond acceptors", chosen.hbond_acceptors),
+        metric("H-bond donors", chosen.hbond_donors),
+    ]
     with st.container(border=True):
         panel_title("Basic Properties")
         st.markdown('<div class="basic-grid">' + ''.join(cards) + '</div>', unsafe_allow_html=True)
@@ -145,16 +155,21 @@ if page == "Pure Components":
     ref_temp = nearest.temperature_c if nearest is not None else None
     tmin = records.temperature_c.min() if not records.empty else None
     tmax = records.temperature_c.max() if not records.empty else None
-    with st.container(border=True):
-        panel_title("Static Dielectric Properties")
-        st.markdown(f'<div class="summary-grid"><div class="summary"><div class="summary-label">Static dielectric constant ε<sub>s</sub></div><div class="summary-value">{sig3(eps)}</div><div class="summary-note">at {sig3(ref_temp)} °C</div></div><div class="summary"><div class="summary-label">Temperature range</div><div class="summary-value">{sig3(tmin)} – {sig3(tmax)} °C</div></div><div class="summary"><div class="summary-label">Data points</div><div class="summary-value">{len(records)}</div></div></div>', unsafe_allow_html=True)
     chart_col, ref_col = st.columns([1, 1.08], gap="small")
     with chart_col:
         with st.container(border=True):
+            stat_1, stat_2, stat_3, download_col = st.columns([1.05, 1.5, 0.85, 1.1], gap="small")
+            with stat_1:
+                st.markdown(f'<div class="inline-summary"><div class="inline-summary-label">Static dielectric constant ε<sub>s</sub></div><div class="inline-summary-value">{sig3(eps)}</div><div class="inline-summary-note">at {sig3(ref_temp)} °C</div></div>', unsafe_allow_html=True)
+            with stat_2:
+                st.markdown(f'<div class="inline-summary"><div class="inline-summary-label">Temperature range</div><div class="inline-summary-value">{sig3(tmin)} – {sig3(tmax)} °C</div></div>', unsafe_allow_html=True)
+            with stat_3:
+                st.markdown(f'<div class="inline-summary"><div class="inline-summary-label">Data points</div><div class="inline-summary-value">{len(records)}</div></div>', unsafe_allow_html=True)
+            with download_col:
+                plotted = records.groupby("temperature_c", as_index=False).epsilon_static.median().rename(columns={"temperature_c": "Temperature (°C)", "epsilon_static": "εs"})
+                st.download_button("Download source data", plotted.to_csv(index=False).encode("utf-8-sig"), "pure_temperature_dependence.csv", "text/csv", use_container_width=True)
             st.markdown('<div class="chart-card-title">Temperature Dependence</div>', unsafe_allow_html=True)
-            plotted = records.groupby("temperature_c", as_index=False).epsilon_static.median().rename(columns={"temperature_c": "Temperature (°C)", "epsilon_static": "εs"})
             chart(plotted, "Temperature (°C)", "εs", 260)
-            st.download_button("Download source data", plotted.to_csv(index=False).encode("utf-8-sig"), "pure_temperature_dependence.csv", "text/csv")
     with ref_col:
         with st.container(border=True):
             st.markdown('<div class="chart-card-title">References</div>', unsafe_allow_html=True)
@@ -223,14 +238,14 @@ elif page == "Data Overview":
     with st.container(border=True):
         panel_title("Database Coverage")
         st.dataframe(coverage, use_container_width=True, hide_index=True, height=180)
-    prop_cols = ["dipole_moment_d", "polarizability_a3", "density_g_cm3", "refractive_index", "molar_volume_cm3_mol", "melting_point_c", "boiling_point_c", "logp"]
+    prop_cols = ["mass_g_mol", "dipole_moment_d", "melting_point_c", "boiling_point_c", "density_g_cm3", "refractive_index", "molar_volume_cm3_mol", "polarizability_a3", "logp", "polar_surface_area_a2", "hbond_acceptors", "hbond_donors"]
     pure_ids = pure.compound_id.dropna().unique().tolist()
     props = items[items.id.isin(pure_ids)]
-    display_names = {"dipole_moment_d": "Dipole moment", "polarizability_a3": "Polarizability", "density_g_cm3": "Density", "refractive_index": "Refractive index", "molar_volume_cm3_mol": "Molar volume", "melting_point_c": "Melting point", "boiling_point_c": "Boiling point", "logp": "LogP"}
+    display_names = {"mass_g_mol": "Molar mass", "dipole_moment_d": "Dipole moment", "melting_point_c": "Melting point", "boiling_point_c": "Boiling point", "density_g_cm3": "Density", "refractive_index": "Refractive index", "molar_volume_cm3_mol": "Molar volume", "polarizability_a3": "Polarizability", "logp": "LogP", "polar_surface_area_a2": "Polar surface area", "hbond_acceptors": "H-bond acceptors", "hbond_donors": "H-bond donors"}
     complete = pd.DataFrame({"Property": [display_names[c] for c in prop_cols], "Available compounds": [int(props[c].notna().sum()) for c in prop_cols], "Coverage (%)": [float(props[c].notna().mean() * 100) for c in prop_cols]})
     with st.container(border=True):
         panel_title("Basic Property Completeness")
-        st.dataframe(complete.style.format({"Coverage (%)": "{:.3f}"}), use_container_width=True, hide_index=True, height=315)
+        st.dataframe(complete.style.format({"Coverage (%)": "{:.3f}"}), use_container_width=True, hide_index=True, height=430)
 
 else:
     with st.container(border=True):
