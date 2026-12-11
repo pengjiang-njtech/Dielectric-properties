@@ -26,6 +26,9 @@ st.markdown("""<style>
 .inline-summary-value{font-size:17px;line-height:1.15;margin:0}
 .inline-summary-note{font-size:9px;line-height:1.15;margin:0;white-space:nowrap}
 .reference-heading{font-size:17px;font-weight:800;color:#0b2059;line-height:1.4;margin:0 0 12px;padding:0}
+.basic-grid, .summary-grid{padding-bottom:16px;box-sizing:border-box}
+.summary{height:auto;min-height:78px;overflow:visible}
+.inline-summary{height:auto!important;min-height:72px}
 .mix-footer-title{font-size:16px;font-weight:800;color:#0b2059;line-height:1.3;margin:0}
 .st-key-mix_composition_download button,.st-key-mix_temperature_download button{height:38px!important;min-height:38px!important;font-size:12px!important;padding:0 12px!important}
 .st-key-mixture_composition_panel, .st-key-mixture_temperature_panel {padding: 12px!important}
@@ -169,7 +172,7 @@ if page == "Pure Components":
     tmax = records.temperature_c.max() if not records.empty else None
     chart_col, ref_col = st.columns([1, 1.08], gap="small")
     with chart_col:
-        with st.container(border=True, height=360):
+        with st.container(border=True, height=400):
             stat_1, stat_2, stat_3, download_col = st.columns(4, gap="small")
             with stat_1:
                 st.markdown(f'<div class="inline-summary"><div class="inline-summary-label">Static dielectric constant ε<sub>s</sub></div><div class="inline-summary-value">{sig3(eps)}</div><div class="inline-summary-note">at {sig3(ref_temp)} °C</div></div>', unsafe_allow_html=True)
@@ -180,11 +183,11 @@ if page == "Pure Components":
             with download_col:
                 plotted = records.groupby("temperature_c", as_index=False).epsilon_static.median().rename(columns={"temperature_c": "Temperature (°C)", "epsilon_static": "εs"})
                 st.download_button("Download source data", plotted.to_csv(index=False).encode("utf-8-sig"), "pure_temperature_dependence.csv", "text/csv", use_container_width=True)
-            st.markdown('<div style="height: 16px"></div>', unsafe_allow_html=True)
+            st.markdown('<div style="height: 24px"></div>', unsafe_allow_html=True)
             chart(plotted, "Temperature (°C)", "εs", 200)
             st.markdown('<div class="chart-card-title">Temperature Dependence</div>', unsafe_allow_html=True)
     with ref_col:
-        with st.container(border=True, height=360):
+        with st.container(border=True, height=400):
             st.markdown('<div class="reference-heading">References</div>', unsafe_allow_html=True)
             st.dataframe(reference_summary(records), use_container_width=True, hide_index=True, height=260)
 
