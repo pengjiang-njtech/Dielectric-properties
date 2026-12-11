@@ -113,6 +113,14 @@ def histogram_frame(values: pd.Series, label: str) -> pd.DataFrame:
     return pd.DataFrame({label: counts.index.astype(str), "Records": counts.values})
 
 
+REFERENCE_COLORS = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf", "#3050bb", "#aa5500", "#16856d", "#b33b67", "#6354a1", "#5a7840"]
+
+
+def reference_colors(frame: pd.DataFrame) -> dict[str, str]:
+    names = sorted(frame.citation_display.fillna(frame.source_name).fillna("Unspecified source").unique())
+    return {name: REFERENCE_COLORS[i % len(REFERENCE_COLORS)] for i, name in enumerate(names)}
+
+
 def chart(frame: pd.DataFrame, x: str, x_title: str, color_field: str, color_title: str, conditions: list[str], height: int = 310) -> None:
     # Preserve every original observation. Never average across experimental conditions.
     f = frame.copy().dropna(subset=[x, "epsilon_static"])
@@ -127,7 +135,7 @@ def chart(frame: pd.DataFrame, x: str, x_title: str, color_field: str, color_tit
     f["Dielectric constant"] = f.epsilon_static.map(sig3)
     if "x_component1" in f:
         f["Composition"] = f.x_component1.map(sig3)
-    f["Color group"] = f[color_field].map(lambda value: str(value) if pd.notna(value) else "Unspecified") if color_field != "Reference" else f["Reference"]
+    f["Color group"] = f[color_field].map(lambda value: sig3(value) if pd.notna(value) else "Unspecified") if color_field != "Reference" else f["Reference"]
     # Do not connect unknown-pressure groups or ambiguous repeat x values.
     ambiguous = f.duplicated(["Series", x], keep=False).groupby(f.Series).transform("any")
     f["Connect"] = (~ambiguous & f.pressure_mpa.notna() & f.source_id.notna() & f.data_kind.notna())
@@ -136,6 +144,9 @@ def chart(frame: pd.DataFrame, x: str, x_title: str, color_field: str, color_tit
     encoding = {"x": {"field": x, "type": "quantitative", "title": x_title, "axis": {"format": "~g"}, "scale": {"zero": False}},
                 "y": {"field": "epsilon_static", "type": "quantitative", "title": "εs", "axis": {"format": "~g"}, "scale": {"zero": False}},
                 "color": {"field": "Color group", "type": "nominal", "title": color_title, "legend": {"orient": "bottom", "labelLimit": 180, "symbolLimit": 12}}}
+    if color_field == "Reference":
+        colors = reference_colors(frame)
+        encoding["color"].update({"scale": {"domain": list(colors), "range": list(colors.values())}, "legend": None})
     tooltip = [{"field": k, "type": "nominal"} for k in ["Reference", "Temperature (°C)", "Pressure (MPa)", "Dielectric constant", "data_kind"] + (["Composition"] if "Composition" in f else [])]
     st.vega_lite_chart(f, {"layer": [
         {"mark": {"type": "point", "filled": True, "size": 40, "opacity": 0.85}, "encoding": {**encoding, "tooltip": tooltip}}],
@@ -151,8 +162,15 @@ def summary_card(label, value, note=""):
 def references_panel(records):
     panel_title("References")
     refs = reference_summary(records)
-    # HTML allows full citation text to wrap rather than being clipped.
-    st.markdown('<div class="reference-scroll">' + refs.to_html(index=False, escape=True, classes="references-table", border=0) + '</div>', unsafe_allow_html=True)
+    colors = reference_colors(records)
+    rows = []
+    for _, row in refs.iterrows():
+        color = colors[row["Reference"]]
+        reference = html.escape(str(row["Reference"]))
+        temperature = html.escape(str(row["Temperature range (°C)"]))
+        rows.append(f'<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{color};margin-right:8px"></span>{reference}</td><td>{temperature}</td><td>{int(row["Data points"])}</td></tr>')
+    table = '<table class="references-table"><thead><tr><th>Reference</th><th>Temperature range (°C)</th><th>Data points</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table>'
+    st.markdown('<div class="reference-scroll">' + table + '</div>', unsafe_allow_html=True)
 
 
 def download_records(records, name, key):
