@@ -51,7 +51,7 @@ def sql(statement: str, params: tuple = ()) -> pd.DataFrame:
         return pd.read_sql_query(statement, con, params=params)
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, ttl=60)
 def all_compounds() -> pd.DataFrame:
     return sql("""SELECT c.id,c.name_en,c.cas,p.smiles,p.molecular_formula,p.mass_g_mol,p.dipole_moment_d,
     p.polarizability_a3,p.polar_surface_area_a2,p.density_g_cm3,p.density_temperature_c,p.refractive_index,p.refractive_index_temperature_c,
@@ -59,27 +59,27 @@ def all_compounds() -> pd.DataFrame:
     FROM compounds c LEFT JOIN compound_properties p ON p.compound_id=c.id""")
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, ttl=60)
 def pressure_expression():
     columns = set(sql("PRAGMA table_info(static_measurements)")["name"])
     return "m.pressure_mpa" if "pressure_mpa" in columns else "NULL AS pressure_mpa"
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, ttl=60)
 def pure_records(compound_id: int) -> pd.DataFrame:
     return sql(f"""SELECT m.*,s.citation_display,s.source_name,{pressure_expression()}
     FROM static_measurements m LEFT JOIN sources s ON s.id=m.source_id
     WHERE m.sample_type='pure' AND m.compound_id=? ORDER BY m.temperature_c,m.measurement_id""", (compound_id,))
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, ttl=60)
 def mixture_components() -> pd.DataFrame:
     return sql("""SELECT DISTINCT c.id,c.name_en FROM compounds c JOIN (
     SELECT component1_id AS compound_id FROM static_measurements WHERE sample_type='mixture'
     UNION SELECT component2_id FROM static_measurements WHERE sample_type='mixture') q ON q.compound_id=c.id ORDER BY c.name_en""")
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, ttl=60)
 def mixture_records(first_id: int, second_id: int) -> pd.DataFrame:
     return sql(f"""SELECT m.*,a.name_en AS component1_name,b.name_en AS component2_name,
     s.citation_display,s.source_name,{pressure_expression()}
