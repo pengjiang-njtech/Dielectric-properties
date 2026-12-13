@@ -141,8 +141,8 @@ def chart(frame: pd.DataFrame, x: str, x_title: str, color_field: str, color_tit
     f["Connect"] = (~ambiguous & f.pressure_mpa.notna() & f.source_id.notna() & f.data_kind.notna())
     for condition in conditions:
         f["Connect"] &= f[condition].notna()
-    encoding = {"x": {"field": x, "type": "quantitative", "title": x_title, "axis": {"format": "~g"}, "scale": {"zero": False}},
-                "y": {"field": "epsilon_static", "type": "quantitative", "title": "εs", "axis": {"format": "~g"}, "scale": {"zero": False}},
+    encoding = {"x": {"field": x, "type": "quantitative", "title": x_title, "axis": {"format": "~f"}, "scale": {"zero": False}},
+                "y": {"field": "epsilon_static", "type": "quantitative", "title": "εs", "axis": {"format": "~f"}, "scale": {"zero": False, "padding": 14}},
                 "color": {"field": "Color group", "type": "nominal", "title": color_title, "legend": {"orient": "bottom", "labelLimit": 180, "symbolLimit": 12}}}
     if color_field == "Reference":
         colors = reference_colors(frame)
@@ -255,6 +255,7 @@ if page == "Pure Components":
             s3.markdown(summary_card("Data points", len(records)), unsafe_allow_html=True)
             with s4:
                 download_records(records, "pure_temperature_dependence.csv", "pure_download")
+            st.markdown('<div style="height: 18px"></div>', unsafe_allow_html=True)
             chart(records, "temperature_c", "Temperature (°C)", "Reference", "Reference", [], 300)
             panel_title("Temperature Dependence")
     with ref_col:
